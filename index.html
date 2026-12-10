@@ -976,6 +976,7 @@ function sbarUpdate() {
  $('#sbar').classList.toggle('on', on);
 }
 addEventListener('scroll', sbarUpdate, {passive: true});
+if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
 async function load() {
  let res = null;
  try { res = await fetch('data.json', {cache: 'no-store'}); } catch (e) {}
