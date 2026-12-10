@@ -23,7 +23,7 @@
    COLOUR deep night ground, starlight ink, H-alpha red for deaths / behind, OIII teal for you / ahead
    TYPE Saira display + Inter text
    LAYOUT sticky bar with rank chips, finding as title, stat tiles, map beside notes, then charts and tables */
-:root{color-scheme:dark;--bg:#060a14;--bg2:#0a1120;--panel:#0e1628;--line:#1e2944;--ink:#e8edf7;--ink2:#9ba7c0;--axis:#33415f;
+:root{--sat:env(safe-area-inset-top,0px);color-scheme:dark;--bg:#060a14;--bg2:#0a1120;--panel:#0e1628;--line:#1e2944;--ink:#e8edf7;--ink2:#9ba7c0;--axis:#33415f;
  --red:#ff5a6e;--blue:#3fd3c8;--c3:#9db2ff;--land:#0b1426;--river:#13284a;--lane:#1b2742;
  --good:#3fd3c8;--warn:#ffc35a;--crit:#ff5a6e}
 *{box-sizing:border-box;min-width:0}
@@ -37,7 +37,7 @@ a{color:var(--blue)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .hero{position:relative;background:var(--bg) center 18%/cover no-repeat;border-bottom:1px solid var(--line)}
 .hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060a1466 0%,transparent 28%,transparent 72%,var(--bg) 100%)}
-.hero .wrap{position:relative;min-height:clamp(150px,17vw,210px);display:flex;flex-direction:column;justify-content:space-between;padding-block:calc(10px + env(safe-area-inset-top)) 12px}
+.hero .wrap{position:relative;min-height:clamp(150px,17vw,210px);display:flex;flex-direction:column;justify-content:space-between;padding-block:calc(10px + var(--sat)) 12px}
 .hero .bar{display:flex;align-items:center;gap:8px}
 .hero .gearrow{display:flex;justify-content:flex-end}
 .hero .bar{flex-wrap:wrap}
@@ -62,7 +62,7 @@ body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
 .gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
 .gear:hover,.gear[aria-expanded=true]{color:var(--ink);border-color:var(--ink2)}
 .gear svg{width:22px;height:22px}
-.settings{position:absolute;right:max(4vw,16px);top:calc(58px + env(safe-area-inset-top));z-index:25;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 10px 30px #000a}
+.settings{position:absolute;right:max(4vw,16px);top:calc(58px + var(--sat));z-index:25;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 10px 30px #000a}
 .settings h2{font-size:20px;margin-bottom:10px}
 .settings dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:14px}
 .settings dt{color:var(--ink2)}.settings dd{margin:0;text-align:right;overflow-wrap:anywhere}
@@ -126,6 +126,9 @@ td a{color:var(--ink);text-decoration:none}
 .obj b{font-variant-numeric:tabular-nums;margin-right:4px;color:var(--ink);font-weight:500}
 .obj i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 #tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:260px;box-shadow:0 6px 24px #0008}
+.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bg);z-index:40;pointer-events:none;opacity:0;transition:opacity .15s}
+.sbar.on{opacity:1}
+body.nohero{padding-top:var(--sat)}
 .empty{padding:60px 0;text-align:center;color:var(--ink2)}
 .connect{max-width:520px;margin:28px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
 .connect h2{font-size:22px;margin-bottom:6px}
@@ -280,6 +283,7 @@ main.wrap{padding-top:4px}
 </style>
 </head>
 <body>
+<div class="sbar" id="sbar" aria-hidden="true"></div>
 <header class="hero" id="hero"><div class="wrap">
  <div class="gearrow">
   <button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
@@ -887,6 +891,7 @@ function route() {
  if (h !== lastView) scrollTo(0, 0);
  lastView = h;
  $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
+ document.body.classList.toggle('nohero', v !== 'overview'); sbarUpdate();
  app.querySelectorAll('table.stack td').forEach(td => { if (td.textContent.trim() === '—') td.classList.add('empty'); });
 }
 addEventListener('hashchange', route);
@@ -941,7 +946,7 @@ async function ghFetch(c) {
  return r.json();
 }
 function connectScreen(err) {
- $('#hero').hidden = true; document.querySelector('.tabbar').hidden = true;
+ $('#hero').hidden = true; document.querySelector('.tabbar').hidden = true; document.body.classList.add('nohero'); sbarUpdate();
  const tok = 'https://github.com/settings/personal-access-tokens/new?name=Ranked%20coach&description=Read%20match%20data&expires_in=none&contents=read';
  app.innerHTML = `<section class="connect"><h2>Connect your data</h2>
   <p class="cap">Your match data stays in your private GitHub repository. This device reads it with a read-only token that is saved only in this browser.</p>
@@ -964,6 +969,13 @@ function show(d, src) {
  header(); route();
 }
 $('#disconnect').onclick = () => { localStorage.removeItem(GH_KEY); localStorage.removeItem('coach-data'); setPanel(false); connectScreen(); };
+// Status-bar strip: covers text scrolling under the clock in the home-screen app.
+// On Summary it stays clear until the banner has scrolled away.
+function sbarUpdate() {
+ const h = $('#hero'), on = h.hidden || h.getBoundingClientRect().bottom <= parseFloat(getComputedStyle($('#sbar')).height);
+ $('#sbar').classList.toggle('on', on);
+}
+addEventListener('scroll', sbarUpdate, {passive: true});
 async function load() {
  let res = null;
  try { res = await fetch('data.json', {cache: 'no-store'}); } catch (e) {}
