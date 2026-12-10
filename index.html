@@ -51,14 +51,14 @@ a{color:var(--blue)}
 .rolesel svg{position:absolute;right:10px;width:12px;height:12px;color:var(--ink2);pointer-events:none}
 .champ{margin:0 0 0 auto;white-space:nowrap;font-size:13px;color:var(--ink2);background:#060a14b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .champ b{color:var(--ink);font-weight:600}
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(env(safe-area-inset-bottom),16px)}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(calc(env(safe-area-inset-bottom) - 16px),10px)}
 .tabbar div{max-width:760px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(6,1fr)}
-.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:56px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:500}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:500}
 .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current]{color:var(--ink)}
 .tabbar a[aria-current] svg{stroke:var(--blue)}
 .tabbar a:hover{color:var(--ink)}
-body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
 .gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
 .gear:hover,.gear[aria-expanded=true]{color:var(--ink);border-color:var(--ink2)}
 .gear svg{width:22px;height:22px}
@@ -128,6 +128,11 @@ td a{color:var(--ink);text-decoration:none}
 #tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:260px;box-shadow:0 6px 24px #0008}
 .sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bg);z-index:40;pointer-events:none;opacity:0;transition:opacity .15s}
 .sbar.on{opacity:1}
+@keyframes fromR{from{transform:translateX(36px);opacity:.25}}
+@keyframes fromL{from{transform:translateX(-36px);opacity:.25}}
+#app.sl{animation:fromR .22s ease-out}
+#app.sr{animation:fromL .22s ease-out}
+@media (prefers-reduced-motion:reduce){#app.sl,#app.sr{animation:none}}
 body.nohero{padding-top:var(--sat)}
 .empty{padding:60px 0;text-align:center;color:var(--ink2)}
 .connect{max-width:520px;margin:28px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
@@ -892,9 +897,29 @@ function route() {
  lastView = h;
  $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
  document.body.classList.toggle('nohero', v !== 'overview'); sbarUpdate();
+ if (slideDir) { app.classList.remove('sl', 'sr'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'sl' : 'sr'); slideDir = 0; }
  app.querySelectorAll('table.stack td').forEach(td => { if (td.textContent.trim() === '—') td.classList.add('empty'); });
 }
 addEventListener('hashchange', route);
+
+// Swipe left/right anywhere (except on charts and form controls) to move between tabs.
+const TABS = ['overview', 'last', 'goals', 'builds', 'trends', 'matches'];
+let slideDir = 0, swipe = null;
+document.addEventListener('touchstart', e => {
+ const t = e.touches[0];
+ swipe = e.touches.length === 1 && D && !e.target.closest('input,select,textarea,.fig,.settings,.connect,svg')
+  && t.clientX > 24 && t.clientX < innerWidth - 24 ? {x: t.clientX, y: t.clientY, at: Date.now()} : null;
+}, {passive: true});
+document.addEventListener('touchend', e => {
+ if (!swipe) return;
+ const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, s = swipe; swipe = null;
+ if (Math.abs(dx) < 60 || Math.abs(dx) < 1.8 * Math.abs(dy) || Date.now() - s.at > 700) return;
+ const h = location.hash.slice(1) || 'overview', i = TABS.indexOf(h);
+ if (i < 0) { if (dx > 0 && h.startsWith('game-')) history.back(); return; }
+ const j = i + (dx < 0 ? 1 : -1);
+ if (j < 0 || j >= TABS.length) return;
+ slideDir = dx < 0 ? 1 : -1; location.hash = TABS[j];
+}, {passive: true});
 
 function header() {
  const r = D.rank, tier = r ? `${r.tier[0] + r.tier.slice(1).toLowerCase()} ${r.rank}` : 'Unranked';
