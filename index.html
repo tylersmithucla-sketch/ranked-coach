@@ -213,6 +213,20 @@ body.nohero{padding-top:var(--sat)}
 .gw{font-size:14px;color:var(--ink2)}.gs{display:flex;align-items:center;gap:6px}.gs b{font-size:14px}.gs i{color:var(--ink2);font-style:normal}
 .gd{font-size:13px;font-weight:600;color:var(--blue)}
 @media(max-width:420px){.ico{width:38px;height:38px}.gslots{gap:4px}.gslots .ar{padding-top:8px;font-size:15px}}
+.cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.cslot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
+.ch h3{font-size:14px;color:var(--ink2);font-family:Inter,sans-serif;font-weight:600;margin:0}
+.cv{font-size:14px;font-weight:600}.cv.good{color:var(--blue)}.cv.warn{color:var(--warn)}.cv.flat{color:var(--ink2)}.cv em{font-style:normal;color:var(--blue);margin-left:4px}
+.crows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
+.crows li{display:grid;grid-template-columns:32px minmax(0,1fr) 64px 42px;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px}
+.cn{display:flex;flex-direction:column;line-height:1.25}.cn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn small{font-size:12px;color:var(--ink2);display:flex;align-items:center}
+.tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-right:6px;line-height:1.5}.tag.b{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
+.cg{color:var(--ink2);font-size:12px;text-align:right}
+.cb{position:relative;height:6px;border-radius:3px;background:#ffffff12}.cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.cb s{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.6}
+.crows b{text-align:right;font-size:14px}
+.ico.xs{width:24px;height:24px;border-radius:5px;display:inline-block;vertical-align:middle;margin-right:3px}
+.cfew{margin:8px 0 0;font-size:12px;color:var(--ink2);display:flex;align-items:center;flex-wrap:wrap;gap:2px}.cfew span{margin-left:4px}
 .sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .sm .fig{min-height:150px}
 .sm h3{font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
@@ -792,6 +806,24 @@ function choiceRec(rows, what, name, min) {
 // Icons are built into data.json (D.icons.i items, D.icons.r runes) so they work everywhere.
 const ico = (kind, id, name, cls = '') => { const src = D.icons && D.icons[kind] && D.icons[kind][id];
  return src ? `<img class="ico ${cls}" src="${src}" alt="${esc(name)}" title="${esc(name)}">` : `<span class="ico noico ${cls}" title="${esc(name)}">${esc(name.split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span>`; };
+// One choice (e.g. first item): verdict on top, then the options you played enough, as win-rate bars.
+function slotCompare(title, rows, kind, name, min) {
+ if (!rows.length) return '';
+ const ok = rows.filter(r => r.n >= min), few = rows.filter(r => r.n < min);
+ const most = ok[0], best = ok.length ? ok.slice().sort((a, b) => b.wr - a.wr)[0] : null;
+ let v;
+ if (ok.length < 2) v = most ? ['flat', `Only ${esc(name(most.k))} has enough games`] : ['flat', 'Not enough games yet'];
+ else if (best.k === most.k) v = best.wr >= .5 ? ['good', `Keep ${esc(name(best.k))}`] : ['warn', `${esc(name(best.k))} wins under 50%`];
+ else if (best.wr - most.wr >= .1) v = ['warn', `Try ${esc(name(best.k))} <em>+${Math.round((best.wr - most.wr) * 100)} pts</em>`];
+ else v = ['flat', `Either works: within ${Math.round((best.wr - most.wr) * 100)} pts`];
+ const row = r => { const tag = r === most ? '<i class="tag">usual</i>' : best && r === best && ok.length > 1 ? '<i class="tag b">best</i>' : '';
+  return `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${tag}${r.n} games</small></span>
+  <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`; };
+ return `<div class="cslot"><div class="ch"><h3>${esc(title)}</h3><span class="cv ${v[0]}">${v[1]}</span></div>
+  ${ok.length ? `<ul class="crows">${ok.slice(0, 4).map(row).join('')}</ul>` : ''}
+  ${few.length ? `<p class="cfew">Also tried: ${few.slice(0, 6).map(r => `${ico(kind, r.k, name(r.k), 'xs')}`).join('')}<span>${few.reduce((a, r) => a + r.n, 0)} game${few.reduce((a, r) => a + r.n, 0) > 1 ? 's' : ''}</span></p>` : ''}</div>`;
+}
+
 function glance(gs, first, second, third, boots, key, sec, recs) {
  const slot = (lbl, rows, kind, name) => rows[0] ? `<li>${ico(kind, rows[0].k, name(rows[0].k))}<small>${lbl}</small><b style="color:${wrCol(rows[0].wr)}">${pct(rows[0].wr)}</b></li>` : '';
  const items = [slot('1st', first, 'i', itemName), slot('2nd', second, 'i', itemName), slot('3rd', third, 'i', itemName)].filter(Boolean);
@@ -833,12 +865,10 @@ function builds() {
   ${champs.length > 1 ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
   ${glance(gs, first, second, third, boots, key, sec, recs)}
   <div class="stand"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
-  <div class="stand"><div class="sh"><h2>Items</h2>${fiAvg != null ? `<span>first item at ${mmss(fiAvg)}${fiT ? ` · mark ${fiT}:00` : ''}</span>` : ''}</div>
-   ${core.length ? `<h3 class="kh">Your usual first three</h3><ul class="opts core">${core.slice(0, 3).map(r => `<li><span class="on">${r.k.split(',').map(i => esc(itemName(+i))).join(' <i>→</i> ')}</span><span class="og">${r.n} game${r.n > 1 ? 's' : ''}</span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`).join('')}</ul>` : ''}
-   <div class="tri"><div><h3 class="kh">First item</h3>${optRows(first, itemName)}</div><div><h3 class="kh">Second item</h3>${optRows(second, itemName)}</div><div><h3 class="kh">Boots</h3>${optRows(boots, itemName)}</div></div></div>
-  <div class="stand"><div class="sh"><h2>Runes</h2></div>
-   ${pg ? `<h3 class="kh">Your usual page <span class="muted">(${page[0].n} games, ${pct(page[0].wr)})</span></h3><div class="page">${pg.map((id, i) => `<span class="${i === 0 ? 'ks' : ''}">${esc(runeName(id))}</span>`).join('')}</div>` : ''}
-   <div class="tri two"><div><h3 class="kh">Keystone</h3>${optRows(key, runeName)}</div><div><h3 class="kh">Secondary tree</h3>${optRows(sec, runeName)}</div></div></div>
+  <div class="stand"><div class="sh"><h2>Compare your options</h2><span>win rate on ${esc(buildChamp)}</span></div>
+   <p class="lh" style="margin-top:6px">For each choice: what you usually pick, what wins most, and whether to switch. Picks with fewer than ${min} games are listed under “Also tried”.</p>
+   <div class="cmpg">${[['First item', first, 'i', itemName], ['Second item', second, 'i', itemName], ['Boots', boots, 'i', itemName], ['Keystone', key, 'r', runeName], ['Secondary tree', sec, 'r', runeName]].map(([t, rows, k, n]) => slotCompare(t, rows, k, n, min)).join('')}</div>
+   ${fiAvg != null ? `<p class="cap" style="margin:12px 0 0">You finish your first item at ${mmss(fiAvg)} on average${fiT ? ` (mark: ${fiT}:00)` : ''}.</p>` : ''}</div>
  </section>`;
  app.querySelectorAll('[data-bc]').forEach(b => b.onclick = () => { buildChamp = b.dataset.bc; route(); });
 }
