@@ -191,6 +191,7 @@ body.nohero{padding-top:var(--sat)}
 .tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;max-width:560px}
 .tsum span,.tsum button{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column}
 .tsum button span{all:unset}.tsum b{font:700 24px Saira,sans-serif;color:var(--ink);line-height:1.2}
+.cnote{font-size:13px;line-height:1.45;color:var(--ink2);margin:6px 0 4px}
 .tgh{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line);font:700 20px Saira,sans-serif;color:var(--ink);letter-spacing:0;text-transform:none}
 .tgh::before{content:"";width:4px;align-self:stretch;min-height:22px;border-radius:2px;background:var(--c3)}
 .tgh .tgc{margin-left:auto;display:flex;gap:6px;font:600 12px Inter,sans-serif}
@@ -236,7 +237,7 @@ button.tf:disabled{opacity:.35;cursor:default}
 .cslot{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .ch h3{font-size:14px;color:var(--ink2);font-family:Inter,sans-serif;font-weight:600;margin:0}
-.cv{font-size:14px;font-weight:600}.cv.good{color:var(--blue)}.cv.warn{color:var(--warn)}.cv.flat{color:var(--ink2)}.cv em{font-style:normal;color:var(--blue);margin-left:4px}
+.cv{font-size:14px;font-weight:600}.cv.good{color:var(--blue)}.cv.warn{color:var(--warn)}.cv.flat{color:var(--ink2)}.cv em{font-style:normal;color:var(--blue);margin-left:4px}.cv.good em{color:var(--ink2);font-weight:500}
 .csub{font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:10px 0 6px}
 .cvx{margin:0 0 6px;font-size:13px;color:var(--ink2);line-height:1.4;border-left:2px solid var(--c3);padding-left:8px}.cvx b{color:var(--ink)}
 .crows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
@@ -969,14 +970,41 @@ function champPicker(list, cur, attr) {
 }
 
 // Compare the option you use most with the best-performing one (enough games each).
-function choiceRec(rows, what, name, min) {
- const ok = rows.filter(r => r.n >= min);
- if (ok.length < 2) return null;
- const most = ok[0], best = ok.slice().sort((a, b) => b.wr - a.wr)[0];
- if (best.k === most.k) return best.wr >= .5 ? {kind: 'keep', score: 0, title: `${name(best.k)} as your ${what}`, text: `It's your most used and your best: ${pct(best.wr)} in ${best.n} games.`} : null;
- const gain = best.wr - most.wr;
- if (gain < .1) return null;
- return {kind: 'work', score: gain, swap: {what, from: most, to: best}, title: `${name(best.k)} as your ${what}`, text: `You win ${pct(best.wr)} with it (${best.n} games) against ${pct(most.wr)} with ${esc(name(most.k))}, which you pick more (${most.n} games).`};
+// Weigh your own results against higher ranks. Each option's win rate is pulled toward a prior
+// (as if JUDGE_K extra games): your average on the champion, shifted by how much better or worse
+// that option does for higher-rank players than their average. A small sample alone can't win.
+const JUDGE_K = 15, JUDGE_GAIN = .05;
+function judge(rows, cr, min) {
+ const ok = rows.filter(r => r.n >= min), few = rows.filter(r => r.n < min);
+ const N = rows.reduce((a, r) => a + r.n, 0), own = N ? rows.reduce((a, r) => a + r.w, 0) / N : .5;
+ const cAvg = cr.avg ?? null, crOf = r => cr.find(c => String(c.k) === String(r.k));
+ // Higher-rank effect of an option: its win rate (itself pulled toward their average) minus their average.
+ const eff = r => { const c = cAvg != null && (cr.all || cr).find(x => String(x.k) === String(r.k)); return c ? Math.max(-.1, Math.min(.1, (c.w + 20 * cAvg) / (c.n + 20) - cAvg)) : 0; };
+ const est = r => (r.w + JUDGE_K * (own + eff(r))) / (r.n + JUDGE_K);
+ const most = ok[0], best = ok.length ? ok.slice().sort((a, b) => est(b) - est(a))[0] : null;
+ const top = ok.length ? ok.slice().sort((a, b) => b.wr - a.wr)[0] : null;
+ const agree = most && cr[0] && String(cr[0].k) === String(most.k);
+ let v, note = '', swap = null;
+ if (ok.length < 2) v = most ? ['flat', `Only <NAME:${most.k}> has enough games`] : ['flat', 'Not enough games yet'];
+ else if (best !== most && est(best) - est(most) >= JUDGE_GAIN && best.wr - most.wr >= .08) { v = ['warn', `Try <NAME:${best.k}> <em>+${Math.round((best.wr - most.wr) * 100)} pts</em>`]; swap = {from: most, to: best};
+  const c = crOf(best); if (c && c.wr >= (crOf(most) || {wr: 0}).wr) note = `Higher ranks back it too: ${pct(c.wr)} in ${c.n} games.`;
+  else if (cr[0] && String(cr[0].k) !== String(best.k)) note = `Higher ranks mostly build <NAME:${cr[0].k}> (${pct(cr[0].pick)} of games), so this one comes from your own games.`; }
+ else if (top !== most && top.wr - most.wr >= .08) { v = ['good', `Keep <NAME:${most.k}>`];
+  const c = crOf(most);
+  note = `<NAME:${top.k}> has won more for you (+${Math.round((top.wr - most.wr) * 100)} pts in ${top.n} games), but ${c && agree ? `most higher-rank players build <NAME:${most.k}> (${pct(c.pick)} of games, ${pct(c.wr)} win rate) and ` : ''}a gap like that over ${top.n} games is often luck. Stick with <NAME:${most.k}>; <NAME:${top.k}> is fine when the game calls for it.`; }
+ else if (top === most) v = most.wr >= .5 ? ['good', `Keep <NAME:${most.k}>${agree ? ' <em>· higher ranks agree</em>' : ''}`] : ['warn', `<NAME:${most.k}> wins under 50%`];
+ else v = ['flat', `Either works: within ${Math.round((top.wr - most.wr) * 100)} pts`];
+ return {ok, few, most, best: top, v, note, swap, agree};
+}
+const named = (t, name) => t.replace(/<NAME:([^>]+)>/g, (_, k) => esc(name(k)));
+function choiceRec(rows, what, name, min, cr = []) {
+ const j = judge(rows, cr, min);
+ if (j.ok.length < 2) return null;
+ if (j.swap) { const {from, to} = j.swap; return {kind: 'work', score: to.wr - from.wr, swap: {what, from, to}, title: `${name(to.k)} as your ${what}`,
+  text: `You win ${pct(to.wr)} with it (${to.n} games) against ${pct(from.wr)} with ${esc(name(from.k))}, which you pick more (${from.n} games).${j.note ? ' ' + named(j.note, name) : ''}`}; }
+ if (j.v[0] === 'good') return {kind: 'keep', score: 0, title: `${name(j.most.k)} as your ${what}`,
+  text: j.note ? named(j.note, name) : `It's your most used and your best: ${pct(j.most.wr)} in ${j.most.n} games${j.agree ? ', and higher ranks build it most too' : ''}.`};
+ return null;
 }
 
 // Icons are built into data.json (D.icons.i items, D.icons.r runes) so they work everywhere.
@@ -992,7 +1020,9 @@ function crowdFor(c, r) {
  const keys = Object.keys(D.crowd.champs).filter(k => k.startsWith(c + '|')).sort((a, b) => D.crowd.champs[b].n - D.crowd.champs[a].n);
  return keys.length ? D.crowd.champs[keys[0]] : null;
 }
-const crowdRows = (C, cat) => C && C[cat] ? C[cat].map(([k, n, w]) => ({k, n, w, wr: w / n, pick: n / C.n})).filter(r => r.n >= CROWD_MIN) : [];
+// Shown rows need CROWD_MIN games; .all keeps every option and .avg the champion's win rate, for judge().
+const crowdRows = (C, cat) => { if (!C || !C[cat]) return []; const all = C[cat].map(([k, n, w]) => ({k, n, w, wr: w / n, pick: n / C.n}));
+ return Object.assign(all.filter(r => r.n >= CROWD_MIN), {all, avg: C.w / C.n}); };
 // A higher-rank pick worth trying: picked often enough, and it wins clearly more than your usual does for them.
 function crowdPick(cr, mine, min) {
  // Small samples swing, so rank by a win rate pulled toward 50% (as if 10 extra games at 50%).
@@ -1008,13 +1038,8 @@ function crowdPick(cr, mine, min) {
 }
 function slotCompare(title, rows, kind, name, min, cr = []) {
  if (!rows.length && !cr.length) return '';
- const ok = rows.filter(r => r.n >= min), few = rows.filter(r => r.n < min);
- const most = ok[0], best = ok.length ? ok.slice().sort((a, b) => b.wr - a.wr)[0] : null;
- let v;
- if (ok.length < 2) v = most ? ['flat', `Only ${esc(name(most.k))} has enough games`] : ['flat', 'Not enough games yet'];
- else if (best.k === most.k) v = best.wr >= .5 ? ['good', `Keep ${esc(name(best.k))}`] : ['warn', `${esc(name(best.k))} wins under 50%`];
- else if (best.wr - most.wr >= .1) v = ['warn', `Try ${esc(name(best.k))} <em>+${Math.round((best.wr - most.wr) * 100)} pts</em>`];
- else v = ['flat', `Either works: within ${Math.round((best.wr - most.wr) * 100)} pts`];
+ const j = judge(rows, cr, min), {ok, few, most, best} = j;
+ let v = [j.v[0], named(j.v[1], name)];
  const row = r => { const tag = r === most ? '<i class="tag">usual</i>' : best && r === best && ok.length > 1 ? '<i class="tag b">best</i>' : '';
   return `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${tag}${r.n} games</small></span>
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`; };
@@ -1023,6 +1048,7 @@ function slotCompare(title, rows, kind, name, min, cr = []) {
  const crow = r => `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${mineIds.has(String(r.k)) ? '<i class="tag">you use</i>' : ''}${pct(r.pick)} pick · ${r.n} games</small></span>
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`;
  return `<div class="cslot"><div class="ch"><h3>${esc(title)}</h3><span class="cv ${v[0]}">${v[1]}</span></div>
+  ${j.note && rows.length ? `<p class="cnote">${named(j.note, name)}</p>` : ''}
   ${cp ? `<p class="cvx">Higher ranks: <b>${esc(name(cp.best.k))}</b> wins ${pct(cp.best.wr)} in ${cp.best.n} games${cp.usual ? `, vs ${pct(cp.usual.wr)} for your usual` : ''}. Worth a try.</p>` : ''}
   ${ok.length ? `<h4 class="csub">You</h4><ul class="crows">${ok.slice(0, 4).map(row).join('')}</ul>` : ''}
   ${cr.length ? `<h4 class="csub">${esc(D.crowd.tiers)}</h4><ul class="crows">${cr.slice(0, 3).map(crow).join('')}</ul>` : ''}
@@ -1057,8 +1083,9 @@ function builds() {
  const core = tally(gs.filter(g => g.build.length >= 3), g => g.build.slice(0, 3).map(b => b.id).join(','));
  const key = tally(gs.filter(g => g.runes), g => g.runes.key), sec = tally(gs.filter(g => g.runes), g => g.runes.sec);
  const page = tally(gs.filter(g => g.runes), g => g.runes.perks.join(','));
- const recs = [choiceRec(first, 'first item', itemName, min), choiceRec(second, 'second item', itemName, min), choiceRec(boots, 'boots', itemName, min),
-  choiceRec(key, 'keystone', runeName, min), choiceRec(sec, 'secondary tree', runeName, min)].filter(Boolean);
+ const usualRole = role === 'ALL' ? (tally(gs, g => g.role)[0] || {}).k : role, C = crowdFor(buildChamp, usualRole);
+ const recs = [choiceRec(first, 'first item', itemName, min, crowdRows(C, 'first')), choiceRec(second, 'second item', itemName, min, crowdRows(C, 'second')), choiceRec(boots, 'boots', itemName, min, crowdRows(C, 'boots')),
+  choiceRec(key, 'keystone', runeName, min, crowdRows(C, 'key')), choiceRec(sec, 'secondary tree', runeName, min, crowdRows(C, 'sec'))].filter(Boolean);
  const fi = gs.map(g => g.firstItem).filter(v => v != null), fiAvg = fi.length ? fi.reduce((a, v) => a + v, 0) / fi.length : null;
  if (fiAvg != null && fiT) recs.push(fiAvg > fiT + .5 ? {kind: 'work', score: .12, title: 'finish your first item sooner', text: `You complete it at ${mmss(fiAvg)} on average against a mark of ${fiT}:00. Fewer low-value backs and steadier CS get you there.`}
   : {kind: 'keep', score: 0, title: 'your first-item timing', text: `${mmss(fiAvg)} on average, inside the ${fiT}:00 mark.`});
@@ -1068,7 +1095,6 @@ function builds() {
  const work = recs.filter(r => r.kind === 'work').sort((a, b) => b.score - a.score).slice(0, 3), keep = recs.filter(r => r.kind === 'keep').slice(0, 2);
  const pg = page[0] && page[0].k.split(',').map(Number);
  const third = tally(gs, g => g.build[2] ? g.build[2].id : null);
- const usualRole = role === 'ALL' ? (tally(gs, g => g.role)[0] || {}).k : role, C = crowdFor(buildChamp, usualRole);
  const mineBy = {first, second, boots, key, sec};
  app.innerHTML = `<section class="band first"><h1>${esc(buildChamp)} builds</h1>
   <p class="sub">${gs.length} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. Win rates on a few games swing a lot, so treat small samples as hints.</p>
