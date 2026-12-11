@@ -189,9 +189,18 @@ body.nohero{padding-top:var(--sat)}
 .bars .v b{color:var(--ink);font-weight:500}
 @media(max-width:520px){.bars li{grid-template-columns:minmax(0,1fr) 7em}.bars .tr{grid-column:1/-1;grid-row:2}}
 .tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;max-width:560px}
-.tsum span{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column}
-.tsum b{font:700 24px Saira,sans-serif;color:var(--ink);line-height:1.2}
-.tgh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px;font-family:Inter,sans-serif;font-weight:600}
+.tsum span,.tsum button{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column}
+.tsum button span{all:unset}.tsum b{font:700 24px Saira,sans-serif;color:var(--ink);line-height:1.2}
+.tgh{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line);font:700 20px Saira,sans-serif;color:var(--ink);letter-spacing:0;text-transform:none}
+.tgh::before{content:"";width:4px;align-self:stretch;min-height:22px;border-radius:2px;background:var(--c3)}
+.tgh .tgc{margin-left:auto;display:flex;gap:6px;font:600 12px Inter,sans-serif}
+.tgh .tgc i{font-style:normal;display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;background:color-mix(in srgb,var(--c) 16%,transparent);color:var(--c)}
+button.tf{font:inherit;text-align:left;cursor:pointer;transition:opacity .15s,background .15s}
+.tsum.on button.tf:not([aria-pressed=true]){opacity:.45}
+button.tf[aria-pressed=true]{background:color-mix(in srgb,var(--c) 18%,var(--panel));border-color:var(--c)}
+button.tf:disabled{opacity:.35;cursor:default}
+.tfnote{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink2);margin:8px 0 0;max-width:560px}
+.tfnote button{background:none;border:0;color:var(--blue);font:600 13px Inter,sans-serif;cursor:pointer;padding:4px 0}
 .tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
 .tm{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;font-variant-numeric:tabular-nums}
 .tm1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tm1 b{font-size:15px;font-weight:600}
@@ -904,6 +913,8 @@ function habitsSection(pt) {
   <p class="cap">Bars are your win rate in each group; the tick marks 50%.</p></section>`;
 }
 
+let tFilter = null;
+const TF = [['good', 'on track', 'var(--blue)'], ['warn', 'stalled', 'var(--warn)'], ['bad', 'slipping', 'var(--red)']];
 function trendsView() {
  // New territory: show the measures that carry over, from your main role.
  const thin = isThin() || !curView().trends, n0 = pool().length;
@@ -920,6 +931,9 @@ function trendsView() {
   const used = new Set(), groups = TREND_GROUPS.map(([g, keys]) => [g, keys.map(k => rows.find(r => r.key === k)).filter(Boolean)]);
   groups.forEach(([, rs]) => rs.forEach(r => used.add(r.key)));
   const rest = rows.filter(r => !used.has(r.key)); if (rest.length) groups.push(['Other', rest]);
+  if (tFilter && !n(tFilter)) tFilter = null;
+  const shown = rs => tFilter ? rs.filter(r => r.st[0] === tFilter) : rs;
+  const counts = rs => `<span class="tgc">${TF.map(([c, , col]) => { const k = rs.filter(r => r.st[0] === c).length; return k ? `<i style="--c:${col}" title="${k} ${TF.find(t => t[0] === c)[1]}">${k}</i>` : ''; }).join('')}</span>`;
   const card = r => { const i = charts.length; charts.push(r); const col = TS_COL[r.st[0]];
    return `<li class="tm">
     <div class="tm1"><b>${esc(r.label)}</b><span class="tnow">${FMT[r.fmt](r.recent)}</span></div>
@@ -928,12 +942,14 @@ function trendsView() {
   top = `<section class="band first"><h1>Trends</h1>
    ${thin ? `<div class="carryhd">${ICON.target}<div><b>${n0} game${n0 === 1 ? '' : 's'} ${setupName() ? 'on ' + setupName() : ''} so far</b><p>Trends need 16. Until then, here are the habits from your ${esc(roleName(D.mainRole))} games that carry over to any role and champion.</p></div></div>` : ''}
    <p class="sub">Your last ${tr.recentN} games against the ${tr.earlierN} before them${thin ? ', as ' + esc(roleName(D.mainRole)) : (champ === 'ALL' ? '' : ', on ' + esc(champName(champ))) + (role === 'ALL' ? '' : ', as ' + esc(roleName(role)))}.</p>
-   <div class="tsum"><span style="--c:var(--blue)"><b>${n('good')}</b>on track</span><span style="--c:var(--warn)"><b>${n('warn')}</b>stalled</span><span style="--c:var(--red)"><b>${n('bad')}</b>slipping</span></div>
-   ${groups.filter(([, rs]) => rs.length).map(([g, rs]) => `<h2 class="tgh">${esc(g)}</h2><ul class="tlist">${rs.map(card).join('')}</ul>`).join('')}
+   <div class="tsum${tFilter ? ' on' : ''}" role="group" aria-label="Filter by status">${TF.map(([c, l, col]) => `<button class="tf" data-tf="${c}" style="--c:${col}" aria-pressed="${tFilter === c}"${n(c) ? '' : ' disabled'}><b>${n(c)}</b>${l}</button>`).join('')}</div>
+   <p class="tfnote">${tFilter ? `<span>Showing only <b style="color:${TF.find(t => t[0] === tFilter)[2]}">${TF.find(t => t[0] === tFilter)[1]}</b></span><button data-tf="">Show all</button>` : '<span>Tap a box to show only those.</span>'}</p>
+   ${groups.filter(([, rs]) => shown(rs).length).map(([g, rs]) => `<h2 class="tgh">${esc(g)}${tFilter ? '' : counts(rs)}</h2><ul class="tlist">${shown(rs).map(card).join('')}</ul>`).join('')}
    <p class="cap">Big number: your last ${tr.recentN} games. Lines show your ten-game average over time, with your last ${tr.recentN} games shaded and the goal dashed; the tinted side of the goal is where you want to be. ★ marks the goal you track on Goals; tap another goal to track it. “Improving” and “Slipping” only show when the change is bigger than normal swings.</p></section>`;
  }
  app.innerHTML = top + `
  ${habitsSection(pt)}`;
+ app.querySelectorAll('[data-tf]').forEach(b => b.onclick = () => { const v = b.dataset.tf || null; tFilter = tFilter === v ? null : v; const y = scrollY; route(); scrollTo(0, Math.min(y, scrollY + innerHeight)); });
  app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { try { localStorage.setItem('coach-goal-' + role, b.dataset.goal); } catch (e) {} const y = scrollY; route(); scrollTo(0, y); });
  charts.forEach((r, i) => drawMini($('#tm' + i), chrono.map(g => val(g, r.key)), r, tr.recentN, TS_COL[r.st[0]]));
 }
