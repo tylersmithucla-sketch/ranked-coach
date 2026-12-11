@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060a14">
+<title>Ranked coach</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Ranked coach">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="claude:search" content="A League of Legends ranked game review app: coaching notes, a map of where you die, gold leads against your lane opponent and a per-game breakdown of recent Solo/Duo games. A summary plan of what to work on and keep doing, item and back analysis, trends over time and habits. Filter by role, open any match for a minute-by-minute lane comparison, deaths, backs and build. Dark night-sky look with a Summoner's Rift diagram, teal for you and red for the enemy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE a coach's film-room review: direct, specific, no hype; same family as the Astro Night Planner
+   IDEA a post-game scouting report read at night: the Rift drawn as a dark chart with your deaths plotted
+   PICTURE the death map beside ranked coaching notes; per game, the gold-lead track against your laner
+   COLOUR deep night ground, starlight ink, H-alpha red for deaths / behind, OIII teal for you / ahead
+   TYPE Saira display + Inter text
+   LAYOUT sticky bar with rank chips, finding as title, stat tiles, map beside notes, then charts and tables */
+:root{--sat:env(safe-area-inset-top,0px);color-scheme:dark;--bg:#060a14;--bg2:#0a1120;--panel:#0e1628;--line:#1e2944;--ink:#e8edf7;--ink2:#9ba7c0;--axis:#33415f;
+ --red:#ff5a6e;--blue:#3fd3c8;--c3:#9db2ff;--land:#0b1426;--river:#13284a;--lane:#1b2742;
+ --good:#3fd3c8;--warn:#ffc35a;--crit:#ff5a6e}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Saira,Inter,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0;text-wrap:balance}
+h1{font-size:clamp(30px,4vw,46px);font-weight:700}
+h2{font-size:clamp(24px,2.8vw,32px);font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:600}
+a{color:var(--blue)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+.hero{position:relative;background:var(--bg) center 18%/cover no-repeat;border-bottom:1px solid var(--line)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060a1466 0%,transparent 28%,transparent 72%,var(--bg) 100%)}
+.hero .wrap{position:relative;min-height:clamp(150px,17vw,210px);display:flex;flex-direction:column;justify-content:space-between;padding-block:calc(10px + var(--sat)) 12px}
+.hero .bar{display:flex;align-items:center;gap:8px}
+.hero .gearrow{display:flex;justify-content:flex-end}
+.hero .bar{flex-wrap:wrap}
+.hero .pill,.rolesel select,.hero .gear{background:#060a14b8;backdrop-filter:blur(6px)}
+.hero .pill,.rolesel select,.champ{min-height:36px;display:inline-flex;align-items:center}
+.hero .pill{padding:4px 12px;font-size:14px}
+.rolesel{position:relative;display:inline-flex;align-items:center}
+.rolesel select{appearance:none;border:1px solid var(--line);border-radius:999px;color:var(--ink);font:inherit;font-size:14px;padding:4px 28px 4px 12px;cursor:pointer}
+.rolesel select:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
+.rolesel option{background:var(--panel);color:var(--ink)}
+.rolesel svg{position:absolute;right:10px;width:12px;height:12px;color:var(--ink2);pointer-events:none}
+.champ{margin:0 0 0 auto;white-space:nowrap;font-size:13px;color:var(--ink2);background:#060a14b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
+.champ b{color:var(--ink);font-weight:600}
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(calc(env(safe-area-inset-bottom) - 16px),10px)}
+.tabbar div{max-width:760px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:500}
+.tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tabbar a[aria-current]{color:var(--ink)}
+.tabbar a[aria-current] svg{stroke:var(--blue)}
+.tabbar a:hover{color:var(--ink)}
+body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+.gear{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:none;color:var(--ink2);display:grid;place-items:center;cursor:pointer;padding:0}
+.gear:hover,.gear[aria-expanded=true]{color:var(--ink);border-color:var(--ink2)}
+.gear svg{width:22px;height:22px}
+.settings{position:absolute;right:max(4vw,16px);top:calc(58px + var(--sat));z-index:25;width:min(340px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;box-shadow:0 10px 30px #000a}
+.settings h2{font-size:20px;margin-bottom:10px}
+.settings dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px;font-size:14px}
+.settings dt{color:var(--ink2)}.settings dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.settings .btn{min-height:44px;width:100%}
+.settings .status{margin:8px 0 0}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--ink2);white-space:nowrap}
+.pill b{color:var(--ink);font-weight:500}
+.btn{min-height:36px;padding:4px 14px;border-radius:8px;border:1px solid var(--red);background:var(--red);color:#fff;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.btn[disabled]{opacity:.6;cursor:wait}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.band{padding:clamp(16px,2.4vw,32px) 0}
+.band.first{padding-top:14px}
+.sub{color:var(--ink2);margin:10px 0 0;max-width:70ch}
+.chips{display:inline-flex;flex-wrap:wrap;gap:4px;margin:18px 0 0}
+.chip{border:1px solid var(--line);border-radius:8px;background:none;color:var(--ink2);padding:8px 14px;min-height:40px;font:inherit;font-size:14px;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--panel);color:var(--ink)}
+.chip:hover{color:var(--ink)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-top:22px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.tile .l{font-size:13px;color:var(--ink2)}
+.tile .v{font:700 30px/1.15 Saira,sans-serif;margin-top:2px}
+.tile .t{font-size:13px;color:var(--ink2)}
+.dmap{margin:4px 0 12px}.dmap .mapbox{max-width:300px}.dmap .cap{margin:8px 0 0;font-size:13px}
+.allnotes{max-width:820px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(20px,3vw,36px);align-items:start}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.mapbox{position:relative;aspect-ratio:1;max-width:560px;width:100%}
+.mapbox svg{position:absolute;inset:0;width:100%;height:100%}
+svg text:not(.in){paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}
+.cap{font-size:13px;color:var(--ink2);margin:10px 0 0}
+.notes{margin:0;padding:0}
+.notes summary .h{display:flex;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.notes summary .tag{margin-top:2px}
+.try{background:var(--bg2);border-radius:8px;padding:8px 10px}
+.tag{display:inline-flex;align-items:center;gap:5px;font:500 12px Inter,sans-serif;border-radius:5px;padding:2px 7px 2px 5px;white-space:nowrap;flex:none;margin-top:3px;border:1px solid var(--line);color:var(--ink2)}
+.tag svg{width:13px;height:13px;flex:none}
+.fig{position:relative;min-height:260px;background:var(--bg2);border:1px solid var(--line);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig svg text{font:12px Inter,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--ink2);margin-top:8px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{font-size:13px;color:var(--ink2);font-weight:500;text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--panel)}
+td a{color:var(--ink);text-decoration:none}
+.w{color:var(--blue);font-weight:600}.L{color:var(--red);font-weight:600}
+.muted{color:var(--ink2)}
+.skills{display:grid;grid-template-columns:28px repeat(18,minmax(0,1fr));gap:3px;font-size:12px;max-width:640px}
+.skills div{height:24px;display:grid;place-items:center;border-radius:4px}
+.skills .on{background:var(--blue);color:var(--bg);font-weight:600}
+.skills .r{background:var(--bg2);border:1px solid var(--line)}
+.teams{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:600px){.teams{grid-template-columns:1fr}}
+.teams td{padding:6px 8px}
+.me td{font-weight:600;background:var(--panel)}
+.objs{display:flex;flex-wrap:wrap;gap:6px}
+.obj{font-size:13px;border-radius:999px;padding:4px 10px;border:1px solid var(--line);white-space:nowrap;color:var(--ink2)}
+.obj b{font-variant-numeric:tabular-nums;margin-right:4px;color:var(--ink);font-weight:500}
+.obj i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+#tip{position:fixed;z-index:30;pointer-events:none;background:var(--panel);border:1px solid var(--line);color:var(--ink);font-size:13px;line-height:1.45;padding:8px 10px;border-radius:8px;max-width:260px;box-shadow:0 6px 24px #0008}
+.sbar{position:fixed;top:0;left:0;right:0;height:var(--sat);background:var(--bg);z-index:40;pointer-events:none;opacity:0;transition:opacity .15s}
+.sbar.on{opacity:1}
+@keyframes fromR{from{transform:translateX(36px);opacity:.25}}
+@keyframes fromL{from{transform:translateX(-36px);opacity:.25}}
+#app.sl{animation:fromR .22s ease-out}
+#app.sr{animation:fromL .22s ease-out}
+@media (prefers-reduced-motion:reduce){#app.sl,#app.sr{animation:none}}
+body.nohero{padding-top:var(--sat)}
+.empty{padding:60px 0;text-align:center;color:var(--ink2)}
+.connect{max-width:520px;margin:28px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px}
+.connect h2{font-size:22px;margin-bottom:6px}
+.connect ol{padding-left:20px;margin:12px 0;display:grid;gap:12px;line-height:1.5}
+.connect a{color:var(--blue)}
+.connect input{width:100%;min-height:44px;margin-top:8px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+.connect .btn{min-height:44px;width:100%;margin-top:10px}
+.connect .err{color:var(--red);margin-top:8px}
+.btn.ghost{background:none;border-color:var(--line);color:var(--ink2);margin-top:8px}
+.back{display:inline-block;margin-bottom:12px;color:var(--ink2);font-size:15px;padding:8px 0;text-decoration:none}
+.back:hover{color:var(--ink)}
+.status{font-size:13px;color:var(--ink2)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.first{padding-top:clamp(14px,2vw,28px)}
+.plan{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1fr);gap:16px;margin-top:0;align-items:start}
+@media(max-width:1000px){.plan{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.plan .goal{grid-column:1/-1}}
+@media(max-width:700px){.plan{grid-template-columns:minmax(0,1fr)}}
+.goal{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c3);border-radius:12px;padding:14px 16px}
+.goal .gh{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}.goal .gh a{text-transform:none;letter-spacing:0;font-size:13px}
+.goal h2{font-size:18px;margin:4px 0 8px}
+.goal .gr{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.goal .gs{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.goal .gs b{font:700 30px/1 Saira,sans-serif}.goal .gs b.on{color:var(--blue)}
+.goal .gs{gap:6px}.goal .gs span{font-size:12px;color:var(--ink2)}
+.gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+.gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
+.gdots a.met{background:var(--blue)}
+.gdots a.miss{border-color:var(--axis)}
+.goal .gc{font-size:13px;color:var(--ink2);margin-left:4px;font-variant-numeric:tabular-nums}
+.list details{background:var(--panel);border:1px solid var(--line);border-radius:10px;margin-bottom:6px}
+.list summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:26px minmax(0,1fr) 16px;gap:2px 10px;padding:11px 12px;align-items:start}
+.list summary::-webkit-details-marker{display:none}
+.list summary .num{font:700 20px/1.2 Saira,sans-serif;color:var(--ink2);grid-row:span 2}
+.list summary b{font:600 16px/1.3 Saira,sans-serif}
+.list summary .s{grid-column:2;font-size:14px;color:var(--ink2)}
+.list summary::after{content:"";grid-row:1;grid-column:3;width:8px;height:8px;margin-top:6px;border-right:2px solid var(--ink2);border-bottom:2px solid var(--ink2);transform:rotate(45deg);transition:transform .15s}
+.list details[open] summary::after{transform:rotate(225deg);margin-top:10px}
+.list .more{padding:0 14px 14px 48px;font-size:14px}
+.list .more p{margin:0 0 8px}
+.focus details{border-left:3px solid var(--red)}.keep details{border-left:3px solid var(--blue)}
+.plan h3{margin-bottom:10px;display:flex;gap:8px;align-items:center;font-size:18px}.plan h3 svg{width:18px;height:18px;flex:none}
+.cat{font-size:12px;color:var(--ink2);border:1px solid var(--line);border-radius:5px;padding:1px 7px;white-space:nowrap;margin-top:3px}
+.ex{font-size:13px;color:var(--ink2);margin-top:4px;display:flex;flex-wrap:wrap;gap:2px 12px}.ex a{white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:14px}
+.bars{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+.bars li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
+.bars .tr{position:relative;height:10px;background:var(--bg2);border-radius:5px}
+.bars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c3)}
+.bars .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--ink2);opacity:.6}
+.bars .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
+.bars .v b{color:var(--ink);font-weight:500}
+@media(max-width:520px){.bars li{grid-template-columns:minmax(0,1fr) 7em}.bars .tr{grid-column:1/-1;grid-row:2}}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
+.sm .fig{min-height:150px}
+.sm h3{font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+.sm h3 span{font:500 13px Inter,sans-serif;color:var(--ink2)}
+.verdict{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.verdict svg{width:13px;height:13px}
+.backs td{vertical-align:top}.backs td.items{white-space:normal;min-width:16em}
+.mt{margin-top:22px}
+.mlist,.glist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.mlist li{display:grid;grid-template-columns:minmax(0,1fr) auto 7em;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.mdots a{width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--blue)}
+.mdots a.miss{background:none;border-color:var(--red)}
+.mg{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}.mg.up{color:var(--blue)}.mg.dn{color:var(--red)}.mg small{font-weight:400;color:var(--ink2)}
+.glist li a{display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--red);border-radius:10px;padding:9px 14px;color:var(--ink);text-decoration:none}
+.glist li.win a{border-left-color:var(--blue)}
+.glist small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+details.all{margin-top:14px}details.all>summary{cursor:pointer;color:var(--c3);font-size:14px;padding:8px 0;min-height:40px}details.all>ul{margin-top:6px}
+@media(max-width:520px){.mlist li{grid-template-columns:minmax(0,1fr) auto;gap:6px 10px}.mlist .mdots{grid-row:2;grid-column:1/-1;justify-content:flex-start}}
+@media(max-width:700px){
+ table.stack thead{display:none}
+ table.stack tr{display:grid;gap:3px 10px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
+ table.stack td{display:block;padding:0;border:0;white-space:normal;text-align:left;font-size:14px}
+ table.stack td.empty{display:none}
+ table.trt tr{grid-template-columns:minmax(0,1fr) auto auto auto auto}
+ table.trt td:nth-child(2){color:var(--ink2)}table.trt td:nth-child(2)::after{content:" →"}
+ table.trt .verdict{font-size:0;gap:0}table.trt .verdict svg{width:16px;height:16px}
+ table.trt .yg{display:none}table.trt .gcol button{min-height:30px;padding:3px 8px}
+ table.backs tr{grid-template-columns:3em minmax(0,1fr) auto}
+ table.backs td:nth-child(1){grid-area:1/1}table.backs td:nth-child(5){grid-area:1/2}table.backs td:nth-child(4){grid-area:1/3;text-align:right}table.backs td:nth-child(4)::after{content:"g"}
+ table.backs td:nth-child(2){grid-area:2/2;font-size:12px;color:var(--ink2)}table.backs td:nth-child(3){grid-area:2/3;font-size:12px;color:var(--ink2);text-align:right}table.backs td:nth-child(3)::before{content:"had "}
+ table.backs td:nth-child(6){grid-area:3/2/3/4;font-size:12px;color:var(--warn)}
+ table.dth tr{grid-template-columns:1.4em 3em minmax(0,1fr)}
+ table.dth td:nth-child(4){grid-area:2/3;font-size:12px;color:var(--ink2)}table.dth td:nth-child(4)::before{content:"by "}
+ table.dth td:nth-child(5){grid-area:3/3;font-size:12px;color:var(--warn)}
+ table.obt tr{grid-template-columns:minmax(0,1fr) auto}
+ table.obt td:nth-child(4){grid-area:1/2;text-align:right}
+ table.obt td:nth-child(2){grid-area:2/1;font-size:12px;color:var(--ink2)}table.obt td:nth-child(2)::before{content:"Back at "}
+ table.obt td:nth-child(3){grid-area:2/2;font-size:12px;color:var(--ink2);text-align:right}table.obt td:nth-child(3)::after{content:" spent"}
+}
+table.tight td:first-child{white-space:normal}table.tight th,table.tight td{padding-inline:5px}
+.stand{max-width:960px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.stand .sh{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap}.stand .sh h2{font-size:22px;margin:0}.stand .sh span{font-size:13px;color:var(--ink2)}
+.meters{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px 28px}
+.meters li{display:grid;gap:2px;font-size:14px}
+.meters .ml{display:flex;gap:6px;align-items:center}
+.meters em{font-style:normal;font-size:10px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--c3);border:1px solid var(--c3);border-radius:999px;padding:0 6px;line-height:16px}
+.meters .mv{color:var(--ink2);font-size:13px;font-variant-numeric:tabular-nums}.meters .mv b{font:700 17px Saira,sans-serif}
+.meters .mbar{margin-top:4px;height:6px;background:var(--bg2);border-radius:3px;position:relative}
+.meters .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
+.meters .mbar s{position:absolute;left:66.67%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
+.stand+.stand{margin-top:14px}
+.form .fv{display:flex;gap:12px;align-items:flex-start;margin:10px 0 12px}
+.form .arw{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#ffffff10}
+.form .up .arw{color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.form .down .arw{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.form .flat .arw{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.form .fv b{font-size:20px}.form .fv p{margin:2px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
+.fstrip{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.fstrip a{position:relative;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;text-decoration:none;color:#06101c;font-weight:700;font-size:14px}
+.fstrip a s{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #06101c}
+.fleg{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--ink2)}
+.fkey{margin:6px 0 0;font-size:12px;color:var(--ink2);line-height:1.6}
+.fkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 4px;vertical-align:-1px}
+.fkey s{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;vertical-align:0;margin-right:2px}
+.fparts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.fparts li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fparts i{width:8px;height:8px;border-radius:50%}.fparts span{color:var(--ink2)}
+.lh{margin:8px 0 12px;font-size:15px;color:var(--ink2)}.lh b{color:var(--ink)}
+.split{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden}.split i{display:block}
+.three{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.three li{display:grid;gap:1px}
+.tn{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600;flex-wrap:wrap}.tn i{width:9px;height:9px;border-radius:50%}.tn small{font-weight:400;color:var(--ink2);font-size:12px}
+.three b{font:700 26px/1.1 Saira,sans-serif;margin-top:4px}.ts{font-size:12px;color:var(--ink2)}
+.rec{display:flex;gap:10px;margin-top:14px;padding:12px 14px;border-radius:10px;background:var(--bg2);border-left:3px solid var(--blue)}
+.rec.work{border-left-color:var(--warn)}
+.rec>svg{width:18px;height:18px;flex:none;margin-top:2px}
+.rec b{font-weight:600}.rec p{margin:3px 0 0;font-size:14px;color:var(--ink2)}
+.cmp{display:flex;align-items:flex-end;gap:6px 18px;margin-top:10px;flex-wrap:wrap}.cmp em{flex-basis:100%}.cmp span{display:grid}.cmp small{font-size:11px;color:var(--ink2)}.cmp span b{font:700 22px/1.1 Saira,sans-serif}.cmp em{font-style:normal;font-size:12px;color:var(--ink2)}
+.stand .legend{margin-top:14px;font-size:12px}
+@media(max-width:760px){.hero{background-position:center calc(var(--sat) + 14px - 10.9vw)}.stand{padding:14px}.meters{grid-template-columns:1fr 1fr;gap:12px 16px}.three{gap:8px}.three b{font-size:22px}}
+@media(max-width:700px){ .list .more{padding-left:14px}}
+@media(max-width:600px){table{font-size:13px}td,th{padding:7px 5px}}
+.gcol button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink2);border-radius:6px;padding:4px 9px;min-height:32px;cursor:pointer;white-space:nowrap}
+.gcol button[aria-pressed=true]{border-color:var(--c3);color:var(--ink);background:var(--bg2)}
+main.wrap{padding-top:4px}
+.kh{font-size:14px;font-family:Inter,sans-serif;font-weight:600;color:var(--ink2);margin:14px 0 6px}
+.opts{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.opts li{display:grid;grid-template-columns:minmax(0,1fr) auto 3.2em;gap:10px;align-items:baseline;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
+.opts li:last-child{border-bottom:0}.opts .og{font-size:12px;color:var(--ink2)}.opts b{text-align:right;font-variant-numeric:tabular-nums}
+.opts.core .on i{font-style:normal;color:var(--ink2)}
+.tri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 24px}.tri.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:760px){.tri,.tri.two{grid-template-columns:minmax(0,1fr)}}
+.page{display:flex;flex-wrap:wrap;gap:6px}.page span{font-size:13px;border:1px solid var(--line);border-radius:999px;padding:3px 10px;background:var(--bg2)}.page .ks{border-color:var(--c3);color:var(--ink);font-weight:600}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px;max-width:560px}
+.pick label{display:grid;gap:4px;font-size:12px;color:var(--ink2)}
+.pick select{appearance:none;background:var(--panel) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M3 4.5l3 3 3-3' fill='none' stroke='%239ba7c0' stroke-width='1.6'/%3E%3C/svg%3E") right 12px center/12px no-repeat;border:1px solid var(--line);border-radius:10px;color:var(--ink);font:inherit;font-size:15px;min-height:44px;padding:6px 32px 6px 12px}
+.pick optgroup,.pick option{background:var(--panel);color:var(--ink)}
+.mstat{display:flex;gap:10px 24px;flex-wrap:wrap;margin:10px 0 4px}.mstat span{display:grid}.mstat b{font:700 22px/1.1 Saira,sans-serif}.mstat small{font-size:12px;color:var(--ink2)}
+.mgames{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 2px}.mgames a{font-size:12px;color:var(--ink2);text-decoration:none;border:1px solid var(--line);border-left:3px solid var(--red);border-radius:8px;padding:4px 8px}.mgames a.win{border-left-color:var(--blue)}.mgames b{color:var(--ink)}
+.mlist li{display:block;padding:0;background:none;border:0}
+.mlist .mrow{all:unset;box-sizing:border-box;width:100%;display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px;cursor:pointer;min-height:44px}
+.mlist .mrow[aria-pressed=true]{border-color:var(--c3)}.mlist .mrow:focus-visible{outline:2px solid var(--c3)}
+.mdots i{width:11px;height:11px;border-radius:50%;border:2px solid var(--blue);background:var(--blue);display:block}.mdots i.miss{background:none;border-color:var(--red)}
+.eyebrow{margin:0;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2)}
+.km{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}.km:last-child{border-bottom:0;padding-bottom:0}
+.km .kn{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px Saira,sans-serif;color:var(--bg);background:var(--red)}.km.good .kn{background:var(--blue)}
+.km>div{flex:1}.km .kt{display:flex;justify-content:space-between;gap:10px;align-items:baseline}.km .kt span{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+.km p{margin:3px 0 6px;font-size:14px;color:var(--ink2)}
+.sw{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line)}.sw.up{color:var(--blue)}.sw.dn{color:var(--red)}
+.mom{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.mom li{display:flex;gap:8px;align-items:baseline;font-size:14px}.mom svg{width:14px;height:14px;flex:none;transform:translateY(2px)}.mt2{font-size:12px;color:var(--ink2);min-width:3em;font-variant-numeric:tabular-nums}
+.tabbar a{font-size:11px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="sbar" id="sbar" aria-hidden="true"></div>
+<header class="hero" id="hero"><div class="wrap">
+ <div class="gearrow">
+  <button class="gear" id="gear" aria-label="Settings" aria-expanded="false" aria-controls="settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M19.4 13.5a7.6 7.6 0 0 0 0-3l2-1.6-2-3.4-2.4.9a7.5 7.5 0 0 0-2.6-1.5L14 2.4h-4l-.4 2.5A7.5 7.5 0 0 0 7 6.4l-2.4-.9-2 3.4 2 1.6a7.6 7.6 0 0 0 0 3l-2 1.6 2 3.4 2.4-.9a7.5 7.5 0 0 0 2.6 1.5l.4 2.5h4l.4-2.5a7.5 7.5 0 0 0 2.6-1.5l2.4.9 2-3.4-2-1.6Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button>
+ </div>
+ <div class="bar">
+  <span class="pill" id="rank" hidden></span>
+  <label class="rolesel"><span class="vh">Role</span><select id="role"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
+  <p class="champ" id="champ" hidden></p>
+ </div>
+ <div class="settings" id="settings" hidden>
+  <h2>Settings</h2>
+  <dl id="acct"></dl>
+  <div id="refreshbox" hidden><button class="btn" id="refresh">Refresh games</button><p class="status" id="status" hidden></p></div>
+  <button class="btn ghost" id="disconnect" hidden>Disconnect this device</button>
+  <p class="cap" id="snapnote">A snapshot that updates once a day.</p>
+ </div>
+</div></header>
+<nav class="tabbar" aria-label="Sections"><div>
+ <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Summary</a>
+ <a href="#last" data-v="last"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Last game</a>
+ <a href="#goals" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Goals</a>
+ <a href="#builds" data-v="builds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Builds</a>
+ <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
+ <a href="#matches" data-v="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Matchups</a>
+</div></nav>
+<main id="app" class="wrap"><p class="empty">Loading your games…</p></main>
+<div id="tip" hidden></div>
+<script>
+{
+const $ = s => document.querySelector(s);
+const app = $('#app'), tip = $('#tip');
+const MAP = 14870;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const signed = (n, d = 0) => n == null ? '—' : (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n).toLocaleString(undefined, {maximumFractionDigits: d, minimumFractionDigits: d});
+const pct = x => x == null ? '—' : Math.round(x * 100) + '%';
+const mmss = t => `${Math.floor(t)}:${String(Math.round((t % 1) * 60)).padStart(2, '0')}`;
+const day = ms => new Date(ms).toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+const ICON = {
+ good: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--good)"/><path d="M4.5 8.2l2.3 2.3 4.7-4.8" stroke="#060a14" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ warning: '<svg viewBox="0 0 16 16"><path d="M8 1l7.5 13.5H.5z" fill="var(--warn)"/><path d="M8 6v4" stroke="#0b0b0b" stroke-width="2" stroke-linecap="round"/><circle cx="8" cy="12.3" r="1.1" fill="#0b0b0b"/></svg>',
+ critical: '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--crit)"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="#060a14" stroke-width="2" stroke-linecap="round"/></svg>'};
+ICON.target = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--ink2)" stroke-width="1.5"/><circle cx="8" cy="8" r="2.5" fill="var(--ink2)"/></svg>';
+ICON.up = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--good)"/><path d="M8 12V4.5M4.8 7.6L8 4.4l3.2 3.2" stroke="#060a14" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ICON.down = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--crit)"/><path d="M8 4v7.5M4.8 8.4L8 11.6l3.2-3.2" stroke="#060a14" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+ICON.steady = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--ink2)" stroke-width="1.5"/><path d="M5 8h6" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round"/></svg>';
+const LABEL = {good: 'Strength', warning: 'Work on', critical: 'Priority', up: 'Improving', down: 'Slipping', steady: 'Steady'};
+const tag = lvl => `<span class="tag">${ICON[lvl]}${LABEL[lvl]}</span>`;
+const noteTag = n => tag(n.trend ? (n.level === 'good' ? 'up' : 'down') : n.level);
+const gameNum = id => String(id).split('_')[1];
+const gameById = id => D.games.find(g => g.id === id);
+const exLinks = ids => ids && ids.length ? `<p class="ex">Examples: ${ids.map(gameById).filter(Boolean).map(g => `<a href="#game-${esc(gameNum(g.id))}">${esc(g.champion)} ${day(g.start)}</a>`).join('')}</p>` : '';
+const more = n => `<div class="more"><p class="muted">${esc(n.detail)}</p><p class="try"><b>Try this:</b> ${esc(n.advice)}</p>${n.key === 'deaths' ? '<div class="dmap"></div>' : ''}${exLinks(n.games)}</div>`;
+const noteHTML = (n, i) => `<details><summary><span class="num">${i + 1}</span><span class="h">${noteTag(n)}<b>${esc(n.title)}</b></span><span class="s">${esc(n.short || n.cat)}</span></summary>${more(n)}</details>`;
+const planItem = (n, i) => `<details><summary><span class="num">${i + 1}</span><b>${esc(n.title)}</b><span class="s">${esc(n.short)}</span></summary>${more(n)}</details>`;
+const GOAL_TEXT = {
+ d: g => `${g} or fewer deaths a game`, deaths14: g => `${g} or fewer deaths before 14 min`, cs10: g => `${g}+ CS at 10 minutes`,
+ goldDiff15: g => `+${g} gold over your laner at 15`, kp: g => `${pct(g)} kill participation`, vispm: g => `${g} vision score per minute`,
+ ctrlBuys: g => `${g}+ control wards a game`, firstItem: g => `First item done by ${g}:00`, objPresence: g => `Near the pit for ${pct(g)} of objectives`,
+ bankMin: g => `Under ${g} min sitting on 1,500+ gold`, lowBacks: g => `At most ${g} low-value back a game`};
+function goalKey(view) {
+ let k = null; try { k = localStorage.getItem('coach-goal-' + role); } catch (e) {}
+ const rows = view.trends ? view.trends.rows.filter(r => r.goal != null) : [];
+ return rows.find(r => r.key === k) ? k : view.plan.goal || (rows[0] && rows[0].key);
+}
+function goalCard(view, games) {
+ const key = goalKey(view), row = view.trends && view.trends.rows.find(r => r.key === key);
+ if (!row) return '';
+ const vals = games.map(g => ({g, v: g[key]})).filter(x => x.v != null).slice(0, 10).reverse();
+ const ok = v => row.up ? v >= row.goal : v <= row.goal;
+ const avg = vals.reduce((a, x) => a + x.v, 0) / (vals.length || 1), hit = vals.filter(x => ok(x.v)).length;
+ return `<div class="goal"><div class="gh"><span>Your goal</span><a href="#trends">Change</a></div>
+  <h2>${esc(GOAL_TEXT[key](row.goal))}</h2>
+  <div class="gr"><div class="gs"><b class="${ok(avg) ? 'on' : ''}">${FMT[row.fmt](avg)}</b><span>last ${vals.length} avg</span></div>
+   <div class="gdots" aria-label="Last ${vals.length} games, oldest first">${vals.map(x => `<a href="#game-${esc(gameNum(x.g.id))}" class="${ok(x.v) ? 'met' : 'miss'}" aria-label="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}" title="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}"></a>`).join('')}<span class="gc">${hit}/${vals.length}</span></div></div></div>`;
+}
+const FMT = {pct: v => pct(v), '1': v => (+v).toFixed(1), '2': v => (+v).toFixed(2), '0': v => Math.round(v), signed: v => signed(v)};
+const wrBars = rows => `<ul class="bars">${rows.map(r => `<li><span>${esc(r.label)}</span><span class="tr"><i style="width:${Math.round(r.wr * 100)}%"></i></span><span class="v"><b>${pct(r.wr)}</b> · ${r.games} games</span></li>`).join('')}</ul>`;
+const itemName = id => (D.items[id] || {}).name || `Item ${id}`;
+
+let D = null, role = 'ALL', metric = 'gold', catF = 'All', observers = [];
+
+function showTip(html, ev) {
+ tip.innerHTML = html; tip.hidden = false;
+ const r = tip.getBoundingClientRect();
+ let x = ev.clientX + 14, y = ev.clientY + 14;
+ if (x + r.width > innerWidth - 8) x = ev.clientX - r.width - 14;
+ if (y + r.height > innerHeight - 8) y = ev.clientY - r.height - 14;
+ tip.style.left = Math.max(8, x) + 'px'; tip.style.top = Math.max(8, y) + 'px';
+}
+const hideTip = () => tip.hidden = true;
+function observe(el, draw) { const ro = new ResizeObserver(() => draw()); ro.observe(el); observers.push(ro); }
+const roleName = r => r === 'ALL' ? 'All roles' : (D.roleNames[r] || r);
+const pool = () => D.games.filter(g => !g.remake && (role === 'ALL' || g.role === role));
+// Put your base bottom-left in every game: red-side positions are mirrored.
+const norm = (p, side) => side === 'red' ? {x: MAP - p.x, y: MAP - p.y} : {x: p.x, y: p.y};
+
+function niceTicks(max, n = 4) {
+ const raw = max / n, mag = 10 ** Math.floor(Math.log10(raw || 1));
+ const step = [1, 2, 2.5, 5, 10].map(s => s * mag).find(s => s >= raw) || mag * 10;
+ return {step, top: Math.ceil(max / step) * step || step};
+}
+
+/* ---------- Rift diagram ---------- */
+function drawMap(box, pts) {
+ const svg = box.querySelector('svg');
+ const draw = () => {
+  const S = box.clientWidth; if (!S) return;
+  const px = f => (f * S).toFixed(1);
+  const X = x => (x / MAP * S).toFixed(1), Y = y => ((1 - y / MAP) * S).toFixed(1);
+  const lw = S * .055, big = pts.some(p => p.num);
+  let h = `<defs><clipPath id="mc"><rect width="${S}" height="${S}" rx="${S * .03}"/></clipPath></defs>
+  <g clip-path="url(#mc)"><rect width="${S}" height="${S}" fill="var(--land)"/>
+  <line x1="0" y1="0" x2="${S}" y2="${S}" stroke="var(--river)" stroke-width="${S * .11}"/>
+  <circle cx="0" cy="${S}" r="${S * .21}" fill="var(--blue)" opacity=".14"/>
+  <circle cx="${S}" cy="0" r="${S * .21}" fill="var(--red)" opacity=".14"/>
+  <g fill="none" stroke="var(--lane)" stroke-width="${lw}" stroke-linecap="round" stroke-linejoin="round">
+   <path d="M${px(.07)} ${px(.86)}V${px(.07)}H${px(.86)}"/><path d="M${px(.14)} ${px(.93)}H${px(.93)}V${px(.14)}"/>
+   <path d="M${px(.13)} ${px(.87)}L${px(.87)} ${px(.13)}"/></g></g>
+  <g font-size="12" font-weight="600" fill="var(--ink2)" font-family="Inter,sans-serif" stroke="var(--land)" stroke-width="4" stroke-linejoin="round" paint-order="stroke" pointer-events="none">
+   <text x="${px(.13)}" y="${px(.16)}">Top</text><text x="${px(.56)}" y="${px(.40)}">Mid</text>
+   <text x="${px(.87)}" y="${px(.87)}" text-anchor="end">Bot</text>
+   <text x="${px(.025)}" y="${px(.76)}">Your base</text><text x="${px(.975)}" y="${px(.26)}" text-anchor="end">Enemy base</text></g>`;
+  const r = big ? Math.max(9, S / 50) : Math.max(4, S / 120);
+  pts.forEach((p, i) => {
+   if (p.size) {
+    const rr = p.size * S;
+    h += `<g data-i="${i}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${rr}" fill="var(--red)" fill-opacity=".55" stroke="var(--red)" stroke-width="2"/>
+     <text x="${X(p.x)}" y="${Y(p.y)}" dy=".35em" text-anchor="middle" font-size="${Math.max(11, Math.min(16, rr * .7)).toFixed(0)}" font-weight="700" fill="var(--ink)" pointer-events="none">${p.num}</text></g>`;
+    return;
+   }
+   const fill = p.kind === 'kill' ? 'var(--blue)' : 'var(--red)';
+   h += `<g data-i="${i}"><circle cx="${X(p.x)}" cy="${Y(p.y)}" r="${r + 7}" fill="transparent"/>
+    <circle class="dot" cx="${X(p.x)}" cy="${Y(p.y)}" r="${p.kind === 'kill' && big ? r * .6 : r}" fill="${fill}" stroke="var(--bg)" stroke-width="2" opacity="${big ? 1 : .72}"/>
+    ${p.num ? `<text x="${X(p.x)}" y="${Y(p.y)}" dy=".35em" text-anchor="middle" font-size="${Math.round(r * 1.1)}" font-weight="700" fill="var(--bg)" class="in" pointer-events="none">${p.num}</text>` : ''}</g>`;
+  });
+  svg.innerHTML = h;
+ };
+ svg.onpointermove = ev => { const g = ev.target.closest('[data-i]'); g ? showTip(pts[g.dataset.i].tip, ev) : hideTip(); };
+ svg.onpointerleave = hideTip;
+ observe(box, draw);
+}
+
+/* ---------- Gold lead at 15, one bar per game ---------- */
+
+/* ---------- Lane difference per minute ---------- */
+function drawLane(fig, g) {
+ const svg = fig.querySelector('svg');
+ const key = {gold: ['gold', 'oGold'], cs: ['cs', 'oCs'], xp: ['xp', 'oXp']}[metric];
+ const rows = g.lane.map(r => ({m: r.m, v: r[key[0]] - r[key[1]], r}));
+ const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const narrow = W < 520, L = narrow ? 8 : 56, R = 12, T = 14, B = 30;
+  const {step, top} = niceTicks(Math.max(...rows.map(r => Math.abs(r.v)), metric === 'cs' ? 10 : 500), 2);
+  const xm = rows.length - 1 || 1;
+  const x = m => L + (W - L - R) * m / xm, y = v => T + (H - T - B) / 2 * (1 - v / top);
+  const line = rows.map((r, i) => `${i ? 'L' : 'M'}${x(r.m).toFixed(1)} ${y(r.v).toFixed(1)}`).join('');
+  const area = `${line}L${x(xm)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  let h = `<defs><clipPath id="ab"><rect x="0" y="0" width="${W}" height="${y(0)}"/></clipPath><clipPath id="be"><rect x="0" y="${y(0)}" width="${W}" height="${H}"/></clipPath></defs>`;
+  for (let v = -top; v <= top; v += step) {
+   h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="${v ? 'var(--line)' : 'var(--axis)'}"/>`;
+   if (!narrow) h += `<text x="${L - 8}" y="${y(v)}" dy=".32em" text-anchor="end" font-size="12" fill="var(--ink2)">${signed(v)}</text>`;
+  }
+  for (let m = 0; m <= xm; m += 5) h += `<text x="${x(m)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="var(--ink2)">${m}′</text>`;
+  h += `<path d="${area}" fill="var(--blue)" opacity=".14" clip-path="url(#ab)"/><path d="${area}" fill="var(--red)" opacity=".14" clip-path="url(#be)"/>
+   <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  g.deaths.forEach((d, i) => h += `<g><line x1="${x(d.t)}" x2="${x(d.t)}" y1="${T}" y2="${H - B}" stroke="var(--red)" stroke-width="1" opacity=".5"/>
+   <circle cx="${x(d.t)}" cy="${T + 2}" r="8" fill="var(--red)" stroke="var(--bg)" stroke-width="2"/><text x="${x(d.t)}" y="${T + 2}" dy=".35em" text-anchor="middle" font-size="10" font-weight="700" fill="var(--bg)" class="in">${i + 1}</text></g>`);
+  h += `<line id="xh" y1="${T}" y2="${H - B}" stroke="var(--axis)" visibility="hidden"/><circle id="xd" r="5" fill="var(--ink)" stroke="var(--bg)" stroke-width="2" visibility="hidden"/>`;
+  svg.innerHTML = h;
+  svg.onpointermove = ev => {
+   const b = svg.getBoundingClientRect(), m = Math.max(0, Math.min(xm, Math.round((ev.clientX - b.left - L) / (W - L - R) * xm)));
+   const row = rows[m], r = row.r, xh = svg.querySelector('#xh'), xd = svg.querySelector('#xd');
+   xh.setAttribute('x1', x(m)); xh.setAttribute('x2', x(m)); xh.setAttribute('visibility', 'visible');
+   xd.setAttribute('cx', x(m)); xd.setAttribute('cy', y(row.v)); xd.setAttribute('visibility', 'visible');
+   showTip(`<b>${m}:00</b><br>Gold ${signed(r.gold - r.oGold)} (${r.gold.toLocaleString()} vs ${r.oGold.toLocaleString()})<br>CS ${signed(r.cs - r.oCs)} (${r.cs} vs ${r.oCs})<br>Level ${r.lvl} vs ${r.oLvl}`, ev);
+  };
+  svg.onpointerleave = () => { hideTip(); svg.querySelectorAll('#xh,#xd').forEach(e => e.setAttribute('visibility', 'hidden')); };
+ };
+ observe(fig, draw);
+}
+
+/* ---------- Views ---------- */
+function roleOptions() {
+ const roles = ['ALL', ...Object.entries(D.roleCounts).sort((a, b) => b[1] - a[1]).map(([r]) => r)];
+ return roles.map(r => `<option value="${r}"${r === role ? ' selected' : ''}>${esc(roleName(r))} · ${r === 'ALL' ? D.games.filter(g => !g.remake).length : D.roleCounts[r]}</option>`).join('');
+}
+function tile(label, value, note) { return `<div class="tile"><div class="l">${label}</div><div class="v">${value}</div><div class="t">${note || '&nbsp;'}</div></div>`; }
+
+/* ---------- Summary: key stats against the Emerald mark, and how your lane goes ---------- */
+function standStats(view) {
+ const s = view.summary, r = role === 'ALL' ? D.mainRole : role, T = D.targets[r] || {};
+ const goalOf = k => { const row = view.trends && view.trends.rows.find(x => x.key === k); return row && row.goal; };
+ const list = [
+  T.cspm ? {key: 'cspm', l: 'CS / min', v: s.cspm, t: T.cspm, f: v => (+v).toFixed(1)} : {key: 'ctrlBuys', l: 'Control wards', v: s.ctrlBuys, t: T.ctrl, f: v => (+v).toFixed(1)},
+  {key: 'goldDiff15', l: 'Gold @15', v: s.goldDiff15, t: goalOf('goldDiff15') || 300, f: v => signed(Math.round(v))},
+  {key: 'vispm', l: 'Vision / min', v: s.vispm, t: T.vis, f: v => (+v).toFixed(2)},
+  {key: 'kp', l: 'Kill participation', short: 'Kill part.', v: s.kp, t: T.kp, f: pct},
+  {key: 'd', l: 'Deaths', v: s.deaths, t: T.deaths, f: v => (+v).toFixed(1), down: true},
+  {key: 'win', l: 'Win rate', v: s.wr, t: .5, f: pct},
+ ].filter(x => x.v != null && x.t);
+ const goal = goalKey(view);
+ return list.map(x => { const score = x.down ? x.t / Math.max(x.v, .1) : Math.max(0, x.v / x.t);
+  return {...x, score, goal: x.key === goal, col: score >= 1 ? 'var(--blue)' : score >= .85 ? 'var(--warn)' : 'var(--red)'}; });
+}
+function standCard(view, S) {
+ const s = view.summary;
+ return `<div class="stand"><div class="sh"><h2>Where you're at</h2><span>last ${s.games} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}</span></div>
+  <ul class="meters">${S.map(x => `<li><span class="ml">${esc(x.l)}${x.goal ? '<em>Goal</em>' : ''}</span><span class="mv"><b style="color:${x.col}">${x.f(x.v)}</b> / ${x.down ? '≤ ' : ''}${x.f(x.t)}</span>
+   <span class="mbar"><i style="width:${(Math.min(x.score, 1.5) / 1.5 * 100).toFixed(1)}%;background:${x.col}"></i><s></s></span></li>`).join('')}</ul>
+  <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: Emerald mark</span></div></div>`;
+}
+
+// Where you're headed: judged by how you played against the enemy in your role, not by wins,
+// so a carried win or a loss you couldn't help doesn't skew it. Account-wide (all roles),
+// because rank is. game.play: 50 = even with your opponent; D.playModel turns it into a win chance.
+const PLAY_LABEL = {gd15: ['gold at 15', v => `${signed(Math.round(v))} gold`], csd15: ['CS at 15', v => `${signed(Math.round(v))} CS`], xpd15: ['XP at 15', v => `${signed(Math.round(v))} XP`],
+ dmg: ['damage', v => `${signed(Math.round(v))} a minute`], deaths: ['deaths', v => `${signed(v, 1)} a game`], kda: ['KDA', v => signed(v, 1)], cs: ['farming', v => `${signed(v, 1)} CS a minute`]};
+const PLAY_SCALE = {gd15: [1000, 1], csd15: [15, .5], xpd15: [800, .5], dmg: [300, 1], deaths: [-3, 1.2], kda: [4, .8], cs: [1.2, .8]};
+const winChance = p => { const m = D.playModel || {a: 0, b: 1}; return 1 / (1 + Math.exp(-(m.a + m.b * (p - 50) / 25))); };
+const playCol = p => p >= 60 ? 'var(--blue)' : p >= 45 ? 'var(--warn)' : 'var(--red)';
+function formCard() {
+ const all = D.games.filter(g => !g.remake && g.play != null), N = 10;
+ if (all.length < 6) return '';
+ const rec = all.slice(0, N), prev = all.slice(N, N + 20);
+ const exp = rec.reduce((a, g) => a + winChance(g.play), 0), wins = rec.filter(g => g.win).length;
+ const er = exp / rec.length, pr = prev.length >= 8 ? prev.reduce((a, g) => a + winChance(g.play), 0) / prev.length : null;
+ const v = er >= .54 ? ['up', 'Climbing', `Your play earns about ${pct(er)} wins, above even, so you should climb.`]
+  : er <= .46 ? ['down', 'Slipping', `Your play earns about ${pct(er)} wins, below even, so expect to drop unless it picks up.`]
+  : ['flat', 'Holding', `Your play earns about ${pct(er)} wins, close to even, so expect to stay around your rank.`];
+ const trend = pr == null ? '' : Math.abs(er - pr) < .03 ? ' Same as your 20 games before.' : ` ${er > pr ? 'Up' : 'Down'} from ${pct(pr)} over your 20 games before.`;
+ const diff = wins - exp, luck = Math.abs(diff) < 1
+  ? ['even', 'Your record matches your play.']
+  : diff > 0 ? ['lucky', `You've won about ${Math.round(diff)} more than your play earned. Teammates carried some, so don't read too much into the record.`]
+  : ['unlucky', `You've won about ${Math.round(-diff)} fewer than your play earned. That's bad luck: keep doing what you're doing.`];
+ const carried = rec.filter(g => g.win && g.play < 40).length, tough = rec.filter(g => !g.win && g.play >= 65).length;
+ // Where you gain and lose the most against your opponent lately.
+ const parts = Object.keys(PLAY_SCALE).map(k => { const xs = rec.map(g => g.vs && g.vs[k]).filter(x => x != null); if (xs.length < 4) return null;
+  const raw = xs.reduce((a, b) => a + b, 0) / xs.length, [sc] = PLAY_SCALE[k]; return {k, raw, z: Math.max(-2, Math.min(2, raw / sc))}; }).filter(Boolean).sort((a, b) => a.z - b.z);
+ const lo = parts[0], hi = parts[parts.length - 1];
+ const line = (x, good) => x ? `<li><i style="background:${good ? 'var(--blue)' : 'var(--red)'}"></i>${good ? 'You win on' : 'You lose ground on'} <b>${PLAY_LABEL[x.k][0]}</b> <span>${PLAY_LABEL[x.k][1](x.raw)} vs your opponent</span></li>` : '';
+ return `<div class="stand form"><div class="sh"><h2>Where you're headed</h2><span>last ${rec.length} games, all roles</span></div>
+  <div class="fv ${v[0]}"><span class="arw" aria-hidden="true">${v[0] === 'up' ? '▲' : v[0] === 'down' ? '▼' : '▶'}</span><div><b>${v[1]}</b><p>${v[2]}${trend}</p></div></div>
+  <div class="fstrip" role="list" aria-label="Your last ${rec.length} games, oldest first">${rec.slice().reverse().map(g => `<a role="listitem" href="#game-${esc(g.id.split('_')[1])}" style="background:${playCol(g.play)}" title="${g.win ? 'Win' : 'Loss'} as ${esc(g.champion)}: play ${g.play}"><b>${g.win ? 'W' : 'L'}</b>${(g.win && g.play < 40) || (!g.win && g.play >= 65) ? '<s></s>' : ''}</a>`).join('')}</div>
+  <div class="fleg"><span>Older</span><span>Newest</span></div>
+  <p class="fkey">You vs your lane opponent: <i style="background:var(--blue)"></i>ahead <i style="background:var(--warn)"></i>even <i style="background:var(--red)"></i>behind · <s></s> result didn't match your play</p>
+  <p class="lh" style="margin:12px 0 4px"><b>${wins}–${rec.length - wins}</b> record · your play earned <b>${exp.toFixed(1)}</b> wins. ${luck[1]}</p>
+  ${carried || tough ? `<p class="cap" style="margin:0 0 8px">${[carried ? `${carried} carried win${carried > 1 ? 's' : ''} (you were outplayed)` : '', tough ? `${tough} tough loss${tough > 1 ? 'es' : ''} (you outplayed your opponent)` : ''].filter(Boolean).join(' · ')}.</p>` : ''}
+  <ul class="fparts">${line(hi, true)}${line(lo, false)}</ul></div>`;
+}
+
+function laneCard(games) {
+ const gs = games.filter(g => g.goldDiff15 != null);
+ if (gs.length < 5) return '';
+ const groups = [['Ahead', 'by 500+ gold', g => g.goldDiff15 >= 500, 'var(--blue)'], ['Even', 'within 500', g => Math.abs(g.goldDiff15) < 500, 'var(--axis)'], ['Behind', 'by 500+ gold', g => g.goldDiff15 <= -500, 'var(--red)']]
+  .map(([name, sub, f, col]) => { const x = gs.filter(f), w = x.filter(g => g.win).length; return {name, sub, col, n: x.length, share: x.length / gs.length, wr: x.length ? w / x.length : null}; });
+ const [up, , dn] = groups;
+ const gap = up.n && dn.n ? up.wr - dn.wr : null;
+ const head = gap == null ? '' : gap < .15
+  ? `<b>Your lane doesn't decide your games.</b> You win ${pct(up.wr)} when ahead and ${pct(dn.wr)} when behind, so games are won and lost after laning.`
+  : `<b>Your lane sets up your games.</b> You win ${pct(up.wr)} when ahead but only ${pct(dn.wr)} when behind. You're ahead in ${pct(up.share)} of games.`;
+ const rec = laneAdvice(gs, groups, gap);
+ return `<div class="stand lane"><div class="sh"><h2>Your lane at 15 minutes</h2><span>gold vs your laner, ${gs.length} games</span></div>
+  ${head ? `<p class="lh">${head}</p>` : ''}
+  <p class="cap" style="margin:0 0 6px">Win rate by gold at 15</p>
+  <div class="split" role="img" aria-label="${groups.map(g => `${g.name} ${pct(g.share)}`).join(', ')}">${groups.map(g => g.n ? `<i style="flex:${g.n};background:${g.col}"></i>` : '').join('')}</div>
+  <ul class="three">${groups.map(g => `<li><span class="tn"><i style="background:${g.col}"></i>${g.name} <small>${g.sub}</small></span><b>${g.wr == null ? '—' : pct(g.wr)}</b><span class="ts">${g.n} games</span></li>`).join('')}</ul>
+  ${rec.map(r => `<div class="rec ${r.kind}">${r.kind === 'keep' ? ICON.good : ICON.target}<div><b>${r.kind === 'keep' ? 'Keep' : 'Next'}: ${esc(r.title)}</b><p>${r.text}</p>${r.cmp ? `<div class="cmp"><em>${esc(r.unit[0].toUpperCase() + r.unit.slice(1))}</em>${r.cmp.map(c => `<span><b style="color:${c[2]}">${c[1]}</b><small>${esc(c[0])}</small></span>`).join('')}</div>` : ''}</div></div>`).join('')}</div>`;
+}
+
+// Turn the lane split into advice: is the lane worth more work, and if not, where do leads slip?
+function laneAdvice(gs, groups, gap) {
+ const [up, , dn] = groups, out = [], t = D.targets[role === 'ALL' ? D.mainRole : role] || {}, s = D.views[role].summary;
+ if (gap == null) return out;
+ if (gap < .15) out.push({kind: 'keep', title: 'your laning', text: `Don't change it. Your effort pays off more after 15 minutes.`});
+ else if (up.share >= .4) out.push({kind: 'keep', title: 'winning lane', text: `You're ahead at 15 in ${pct(up.share)} of games and win ${pct(up.wr)} of those.`});
+ else {
+  const cs = t.cs10 && s.cs10 && s.cs10 < t.cs10, early = s.deaths14 != null && s.deaths14 > 1.5;
+  out.push({kind: 'work', title: 'win lane more often', text: `You win ${pct(up.wr)} when ahead at 15 but are only ahead in ${pct(up.share)} of games. ` +
+   (early ? `Start with early deaths: ${s.deaths14} before 14 min against a mark of 1.5.` : cs ? `Start with CS at 10: ${s.cs10} against a mark of ${t.cs10}.` : 'Trade only when your jungler or wave state backs you up.')});
+  return out;
+ }
+ // Leads you converted vs leads you lost: which difference is biggest?
+ const ahead = gs.filter(g => g.goldDiff15 >= 500), won = ahead.filter(g => g.win), lost = ahead.filter(g => !g.win);
+ if (lost.length < 3 || won.length < 3) return out;
+ const EPIC = ['Dragon', 'Baron', 'Herald', 'Voidgrubs'];
+ const avg = (gs, f) => gs.reduce((a, g) => a + f(g), 0) / gs.length;
+ const checks = [
+  {f: g => g.objectives.filter(o => o.type === 'Tower' && o.ours && o.t < 20).length, more: true, title: 'turn leads into towers', unit: 'towers your team took by 20 min',
+   text: 'After you win lane, shove and take plates or the mid tower before you roam or join a fight.'},
+  {f: g => g.objectives.filter(o => EPIC.includes(o.type) && o.ours && o.t < 25).length, more: true, title: 'trade your lead for objectives', unit: 'epic monsters your team took by 25 min',
+   text: 'After a kill or a back, move to the next dragon or grubs first, with vision down.'},
+  {f: g => g.deaths.filter(d => d.t >= 15 && d.t < 25).length, more: false, title: 'stay alive from 15 to 25 min', unit: 'your deaths from 15 to 25 min',
+   text: 'With a lead, let the enemy come to you: farm the side wave that is safe and group before objectives.'},
+ ].map(c => { const w = avg(won, c.f), l = avg(lost, c.f); return {...c, w, l, d: (c.more ? w - l : l - w) / Math.max(w, l, .1)}; })
+  .sort((a, b) => b.d - a.d);
+ const c = checks[0];
+ if (c.d > .2) out.push({kind: 'work', title: c.title, unit: c.unit,
+  text: `${lost.length} of your ${ahead.length} leads at 15 became losses, and this is where they differ most. ${c.text}`,
+  cmp: [['Leads won', c.w.toFixed(1), 'var(--blue)'], ['Leads lost', c.l.toFixed(1), 'var(--red)']]});
+ return out;
+}
+function overview() {
+ const games = pool(), view = D.views[role];
+ if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
+}
+
+function goals() {
+ const games = pool(), view = D.views[role];
+ if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ const deaths = games.flatMap(g => g.deaths.map(d => ({...d, g})));
+ // Group deaths into map cells and keep the worst few, so the map shows hotspots, not hundreds of dots.
+ const N = 6, cells = {};
+ deaths.forEach(d => { const q = norm(d, d.g.side), k = Math.min(N - 1, Math.floor(q.x / MAP * N)) + ',' + Math.min(N - 1, Math.floor(q.y / MAP * N));
+  (cells[k] = cells[k] || []).push({...q, d}); });
+ const worst = Object.values(cells).sort((a, b) => b.length - a.length).slice(0, 5), most = worst.length ? worst[0].length : 1;
+ const hot = worst.map(c => { const early = c.filter(e => e.d.phase === 'early').length, multi = c.filter(e => (e.d.by || []).length > 1).length;
+  return {x: c.reduce((a, e) => a + e.x, 0) / c.length, y: c.reduce((a, e) => a + e.y, 0) / c.length, num: c.length, size: .035 + .045 * Math.sqrt(c.length / most),
+   tip: `<b>${c.length} deaths here</b> (${pct(c.length / deaths.length)} of all)<br>${early} before 14 min · ${pct(multi / c.length)} to 2+ enemies`}; });
+ app.innerHTML = `<section class="band first">
+  <h1 class="vh">Goals</h1>
+  <div class="plan">
+   ${goalCard(view, games)}
+   <div class="focus list"><h3>${ICON.target}Focus on next</h3>${view.plan.focus.map(k => view.notes.find(n => n.key === k)).filter(Boolean).map(planItem).join('') || '<p class="muted">Nothing urgent right now.</p>'}</div>
+   <div class="keep list"><h3>${ICON.good}Keep doing</h3>${view.plan.keep.map(k => view.notes.find(n => n.key === k)).filter(Boolean).map(planItem).join('') || '<p class="muted">Strengths and trends need a few more games.</p>'}</div>
+  </div></section>
+ <section class="band" style="padding-top:0"><div class="allnotes">
+  <h2>All coaching notes</h2>
+   <div class="chips" role="group" aria-label="Topic" style="margin:0 0 14px">${['All', ...new Set(view.notes.map(n => n.cat))].map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === catF}">${esc(c)}</button>`).join('')}</div>
+   <div class="notes list">${view.notes.filter(n => catF === 'All' || n.cat === catF).map(noteHTML).join('') || '<p class="muted">Play a few more games in this role for notes.</p>'}</div>
+ </div></section>`;
+ app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { catF = b.dataset.cat; const y = scrollY; route(); scrollTo(0, y); });
+ app.querySelectorAll('.dmap').forEach(box => {
+  box.innerHTML = `<div class="mapbox"><svg role="img" aria-label="Map of the areas where you die most"></svg></div><p class="cap">Your ${hot.length} worst spots, with deaths in each. Your base is bottom-left.</p>`;
+  drawMap(box.firstChild, hot);
+ });
+}
+
+function drawSpark(fig, vals, row, k) {
+ const svg = fig.querySelector('svg');
+ const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const L = 44, R = 10, T = 12, B = 22, pts = vals.map((v, i) => ({i, v})).filter(p => p.v != null);
+  if (pts.length < 3) { svg.innerHTML = ''; return; }
+  const roll = pts.map((p, j) => { const w = pts.slice(Math.max(0, j - 9), j + 1); return {i: p.i, n: w.length, v: w.reduce((a, b) => a + b.v, 0) / w.length}; }).filter(p => p.n >= 5);
+  if (roll.length < 2) { svg.innerHTML = ''; return; }
+  let lo = Math.min(...roll.map(p => p.v), row.goal ?? Infinity), hi = Math.max(...roll.map(p => p.v), row.goal ?? -Infinity);
+  if (row.fmt === 'pct') { lo = Math.max(0, lo - .1); hi = Math.min(1, hi + .1); } else { const pad = (hi - lo) * .25 || Math.abs(hi) * .1 || 1; lo -= pad; hi += pad; if (row.fmt !== 'signed') lo = Math.max(0, lo); }
+  const x = i => L + (W - L - R) * i / Math.max(1, vals.length - 1), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  const split = vals.length - k;
+  let h = `<line x1="${x(split)}" x2="${x(split)}" y1="${T}" y2="${H - B}" stroke="var(--axis)"/><text x="${x(split) + 4}" y="${H - 7}" fill="var(--ink2)">last ${k}</text>
+   <text x="${L - 6}" y="${y(hi)}" dy=".7em" text-anchor="end" fill="var(--ink2)">${FMT[row.fmt](hi)}</text><text x="${L - 6}" y="${y(lo)}" text-anchor="end" fill="var(--ink2)">${FMT[row.fmt](lo)}</text>
+   <line x1="${L}" x2="${W - R}" y1="${H - B}" y2="${H - B}" stroke="var(--axis)"/>`;
+  if (row.goal != null) h += `<line x1="${L}" x2="${W - R}" y1="${y(row.goal)}" y2="${y(row.goal)}" stroke="var(--c3)" stroke-opacity=".55"/><text x="${W - R - 4}" y="${y(row.goal) - 5}" text-anchor="end" fill="var(--c3)">goal ${FMT[row.fmt](row.goal)}</text>`;
+  h += `<path d="${roll.map((p, j) => `${j ? 'L' : 'M'}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${row.verdict === 'slipping' ? 'var(--red)' : row.verdict === 'improving' ? 'var(--blue)' : 'var(--c3)'}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const last = roll[roll.length - 1];
+  h += `<circle cx="${x(last.i)}" cy="${y(last.v)}" r="4" fill="var(--ink)" stroke="var(--bg2)" stroke-width="2"/>`;
+  svg.innerHTML = h;
+ };
+ observe(fig, draw);
+}
+
+function trendsView() {
+ const games = pool(), view = D.views[role];
+ const tr = view && view.trends;
+ if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ const imp = tr ? tr.rows.filter(r => r.verdict === 'improving') : [], slip = tr ? tr.rows.filter(r => r.verdict === 'slipping') : [];
+ const title = !tr ? 'Trends need at least 16 games' : imp.length ? `Improving in ${imp.length} area${imp.length > 1 ? 's' : ''}${slip.length ? `, slipping in ${slip.length}` : ''}` : slip.length ? `Slipping in ${slip.length} area${slip.length > 1 ? 's' : ''}` : 'Holding steady';
+ const pt = view.patterns, chrono = games.slice().reverse();
+ const val = (g, key) => key === 'win' ? (g.win ? 1 : 0) : g[key] ?? null;
+ app.innerHTML = `<section class="band">
+  <h1>${esc(title)}</h1>
+  <p class="sub">${tr ? `Your last ${tr.recentN} games against the ${tr.earlierN} before them. “Improving” and “Slipping” only show when the change is bigger than normal swings.` : 'Play more games in this role to compare recent and earlier games.'}</p>
+  ${tr ? `<div class="plan" style="grid-template-columns:minmax(0,1fr);max-width:560px">${goalCard(view, games)}</div>
+  <div class="scroll" style="margin-top:22px"><table class="stack trt"><thead><tr><th>Measure</th><th class="n">Earlier ${tr.earlierN}</th><th class="n">Last ${tr.recentN}</th><th>Change</th><th>Goal</th></tr></thead><tbody>
+  ${tr.rows.map(r => `<tr><td class="full"><b>${esc(r.label)}</b></td><td class="n">${FMT[r.fmt](r.earlier)}</td><td class="n"><b>${FMT[r.fmt](r.recent)}</b></td><td><span class="verdict">${ICON[{improving: 'up', slipping: 'down', steady: 'steady'}[r.verdict]]}${LABEL[{improving: 'up', slipping: 'down', steady: 'steady'}[r.verdict]]}</span></td>
+   <td class="gcol">${r.goal != null ? `<button data-goal="${esc(r.key)}" aria-pressed="${r.key === goalKey(view)}">${r.up ? '≥' : '≤'} ${FMT[r.fmt](r.goal)}${r.key === goalKey(view) ? '<span class="yg"> · your goal</span>' : ''}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
+  <p class="cap">Tap a goal to make it the one you track on the Overview.</p>` : ''}
+ </section>
+ ${tr ? `<section class="band" style="padding-top:0"><h2>Ten-game averages, oldest to newest</h2><div class="sm">${tr.rows.map((r, i) => `<div><h3>${esc(r.label)}<span>${FMT[r.fmt](r.recent)} lately</span></h3><div class="fig" id="sm${i}"><svg role="img" aria-label="${esc(r.label)} over time"></svg></div></div>`).join('')}</div>
+  <p class="cap">Each line is the average of the ten games up to that point (starting once five games are in). The thin line is the goal. Teal is improving, red is slipping, blue-grey is steady. The vertical line marks where your last ${tr.recentN} games start.</p></section>` : ''}
+ <section class="band" style="padding-top:0"><h2>Habits</h2><div class="cards">
+  <div class="panel"><h3 style="margin-bottom:12px">Games in a sitting</h3>${wrBars(pt.session)}<p class="cap">Games less than an hour apart count as one sitting.</p></div>
+  <div class="panel"><h3 style="margin-bottom:12px">After a win or a loss</h3>${wrBars(pt.after)}<p class="cap">Only games straight after another game in the same sitting.</p></div>
+  <div class="panel"><h3 style="margin-bottom:12px">Game length</h3>${wrBars(pt.length)}</div>
+  <div class="panel"><h3 style="margin-bottom:12px">Map side</h3>${wrBars(pt.side)}</div>
+ </div><p class="cap">The dashed line is 50%. Small groups swing a lot: treat them as hints.</p></section>`;
+ app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { try { localStorage.setItem('coach-goal-' + role, b.dataset.goal); } catch (e) {} const y = scrollY; route(); scrollTo(0, y); });
+ if (tr) tr.rows.forEach((r, i) => drawSpark($('#sm' + i), chrono.map(g => val(g, r.key)), r, tr.recentN));
+}
+
+/* ---------- Builds: items and runes for one champion, with recommendations ---------- */
+let buildChamp = null, muChamp = null, muOpp = null;
+const champsIn = games => { const m = {}; games.forEach(g => m[g.champion] = (m[g.champion] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+const tally = (gs, f) => { const m = new Map(); gs.forEach(g => { const k = f(g); if (k == null) return; const r = m.get(k) || {k, n: 0, w: 0}; r.n++; r.w += g.win ? 1 : 0; m.set(k, r); });
+ return [...m.values()].map(r => ({...r, wr: r.w / r.n})).sort((a, b) => b.n - a.n || b.wr - a.wr); };
+const bootsOf = g => g.items.find(i => (D.items[i] || {}).boots) ?? null;
+const runeName = id => D.runes[id] || `Rune ${id}`;
+const wrCol = wr => wr >= .55 ? 'var(--blue)' : wr < .45 ? 'var(--red)' : 'var(--ink)';
+const recHTML = r => `<div class="rec ${r.kind}">${r.kind === 'keep' ? ICON.good : ICON.target}<div><b>${r.kind === 'keep' ? 'Keep' : 'Try'}: ${esc(r.title)}</b><p>${r.text}</p></div></div>`;
+const optRows = (rows, name, max = 4) => rows.length ? `<ul class="opts">${rows.slice(0, max).map(r => `<li><span class="on">${esc(name(r.k))}</span><span class="og">${r.n} game${r.n > 1 ? 's' : ''}</span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`).join('')}</ul>` : '<p class="muted">Not enough games yet.</p>';
+function champPicker(list, cur, attr) {
+ return `<div class="chips" role="group" aria-label="Champion" style="margin:12px 0 0">${list.map(([c, n]) => `<button class="chip" ${attr}="${esc(c)}" aria-pressed="${c === cur}">${esc(c)} · ${n}</button>`).join('')}</div>`;
+}
+
+// Compare the option you use most with the best-performing one (enough games each).
+function choiceRec(rows, what, name, min) {
+ const ok = rows.filter(r => r.n >= min);
+ if (ok.length < 2) return null;
+ const most = ok[0], best = ok.slice().sort((a, b) => b.wr - a.wr)[0];
+ if (best.k === most.k) return best.wr >= .5 ? {kind: 'keep', score: 0, title: `${name(best.k)} as your ${what}`, text: `It's your most used and your best: ${pct(best.wr)} in ${best.n} games.`} : null;
+ const gain = best.wr - most.wr;
+ if (gain < .1) return null;
+ return {kind: 'work', score: gain, title: `${name(best.k)} as your ${what}`, text: `You win ${pct(best.wr)} with it (${best.n} games) against ${pct(most.wr)} with ${esc(name(most.k))}, which you pick more (${most.n} games).`};
+}
+
+function builds() {
+ const all = pool();
+ if (!all.length) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ const champs = champsIn(all);
+ if (!champs.some(([c]) => c === buildChamp)) buildChamp = champs[0][0];
+ const gs = all.filter(g => g.champion === buildChamp), min = gs.length >= 12 ? 4 : 2;
+ const fiT = D.firstItemTarget[role === 'ALL' ? D.mainRole : role];
+ const first = tally(gs, g => g.build[0] ? g.build[0].id : null), second = tally(gs, g => g.build[1] ? g.build[1].id : null), boots = tally(gs, bootsOf);
+ const core = tally(gs.filter(g => g.build.length >= 3), g => g.build.slice(0, 3).map(b => b.id).join(','));
+ const key = tally(gs.filter(g => g.runes), g => g.runes.key), sec = tally(gs.filter(g => g.runes), g => g.runes.sec);
+ const page = tally(gs.filter(g => g.runes), g => g.runes.perks.join(','));
+ const recs = [choiceRec(first, 'first item', itemName, min), choiceRec(second, 'second item', itemName, min), choiceRec(boots, 'boots', itemName, min),
+  choiceRec(key, 'keystone', runeName, min), choiceRec(sec, 'secondary tree', runeName, min)].filter(Boolean);
+ const fi = gs.map(g => g.firstItem).filter(v => v != null), fiAvg = fi.length ? fi.reduce((a, v) => a + v, 0) / fi.length : null;
+ if (fiAvg != null && fiT) recs.push(fiAvg > fiT + .5 ? {kind: 'work', score: .12, title: 'finish your first item sooner', text: `You complete it at ${mmss(fiAvg)} on average against a mark of ${fiT}:00. Fewer low-value backs and steadier CS get you there.`}
+  : {kind: 'keep', score: 0, title: 'your first-item timing', text: `${mmss(fiAvg)} on average, inside the ${fiT}:00 mark.`});
+ const heal = gs.filter(g => g.enemyHealers.length), phys = gs.filter(g => g.enemyPhys >= .6);
+ if (heal.length >= 3) { const r = heal.filter(g => g.antiHeal).length / heal.length; if (r < .5) recs.push({kind: 'work', score: .15, title: 'anti-heal against healing teams', text: `You bought it in ${pct(r)} of ${heal.length} games against healers (Morellonomicon, or Oblivion Orb early).`}); }
+ if (phys.length >= 3) { const r = phys.filter(g => g.armorItem).length / phys.length; if (r < .4) recs.push({kind: 'work', score: .1, title: 'armor against heavy physical teams', text: `In ${phys.length} games where the enemy did 60%+ physical damage you bought armor in ${pct(r)} (Zhonya's Hourglass or Seeker's Armguard on mages).`}); }
+ const work = recs.filter(r => r.kind === 'work').sort((a, b) => b.score - a.score).slice(0, 3), keep = recs.filter(r => r.kind === 'keep').slice(0, 2);
+ const pg = page[0] && page[0].k.split(',').map(Number);
+ app.innerHTML = `<section class="band first"><h1>${esc(buildChamp)} builds</h1>
+  <p class="sub">${gs.length} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. Win rates on a few games swing a lot, so treat small samples as hints.</p>
+  ${champs.length > 1 ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
+  <div class="stand" style="margin-top:16px"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
+  <div class="stand"><div class="sh"><h2>Items</h2>${fiAvg != null ? `<span>first item at ${mmss(fiAvg)}${fiT ? ` · mark ${fiT}:00` : ''}</span>` : ''}</div>
+   ${core.length ? `<h3 class="kh">Your usual first three</h3><ul class="opts core">${core.slice(0, 3).map(r => `<li><span class="on">${r.k.split(',').map(i => esc(itemName(+i))).join(' <i>→</i> ')}</span><span class="og">${r.n} game${r.n > 1 ? 's' : ''}</span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`).join('')}</ul>` : ''}
+   <div class="tri"><div><h3 class="kh">First item</h3>${optRows(first, itemName)}</div><div><h3 class="kh">Second item</h3>${optRows(second, itemName)}</div><div><h3 class="kh">Boots</h3>${optRows(boots, itemName)}</div></div></div>
+  <div class="stand"><div class="sh"><h2>Runes</h2></div>
+   ${pg ? `<h3 class="kh">Your usual page <span class="muted">(${page[0].n} games, ${pct(page[0].wr)})</span></h3><div class="page">${pg.map((id, i) => `<span class="${i === 0 ? 'ks' : ''}">${esc(runeName(id))}</span>`).join('')}</div>` : ''}
+   <div class="tri two"><div><h3 class="kh">Keystone</h3>${optRows(key, runeName)}</div><div><h3 class="kh">Secondary tree</h3>${optRows(sec, runeName)}</div></div></div>
+ </section>`;
+ app.querySelectorAll('[data-bc]').forEach(b => b.onclick = () => { buildChamp = b.dataset.bc; route(); });
+}
+
+/* ---------- Matchups: pick your champion and who you face ---------- */
+const TIPS = {
+ Assassin: {t: 'Their damage comes in one burst', p: 'Stand behind your wave and save your crowd control for when they jump in. From level 6, assume they can kill you below about 60% health.', ap: "Buy Seeker's Armguard early and finish Zhonya's Hourglass second if they get ahead.", ad: "Buy armor early: Death's Dance or Guardian Angel if they get ahead."},
+ Mage: {t: 'Trade when their main spell is down', p: 'Mages lose most of their threat while their main skillshot or burst is on cooldown. Step up right after they use it, and stay out of line with your minions.', ap: "If they burst you, buy Mercury's Treads or an early Banshee's Veil.", ad: "If they burst you, buy Mercury's Treads or Maw of Malmortius."},
+ Fighter: {t: "Don't let them stick to you", p: 'They win long fights. Trade at range, back off when they walk forward, and keep the wave near your tower so they have to dive to reach you.', ap: "Rylai's Crystal Scepter slows help you kite; buy Plated Steelcaps if they're physical.", ad: 'Buy Plated Steelcaps and kite their engage.'},
+ Tank: {t: 'Farm and push for roams', p: "Tanks rarely kill you in lane. Take free CS, shove the wave and use priority to move first to river and dragons.", ap: 'Buy Void Staff once they stack magic resist.', ad: "Buy Lord Dominik's Regards or Black Cleaver once they stack armor."},
+ Marksman: {t: 'Punish their weak early game', p: 'Ranged carries in mid are weak to all-ins before their first items. Trade when they last-hit and invite your jungler early.', ap: "If they get ahead, Zhonya's Hourglass buys time against their damage.", ad: 'If they get ahead, Guardian Angel or Randuin\'s Omen helps.'},
+ Support: {t: 'Out-farm them', p: 'Support champions in mid have little damage. Take every CS and push for plates.', ap: '', ad: ''},
+};
+const tagOf = c => ((D.champInfo[c] || {}).tags || [])[0];
+const isAP = c => { const x = D.champInfo[c]; return x ? x.magic >= x.attack : true; };
+function matchAdvice(you, opp, gs) {
+ const out = [], tag = tagOf(opp), tip = TIPS[tag];
+ const early = gs.flatMap(g => g.deaths.filter(d => d.t < 14).map(d => ({d, g})));
+ const solo = early.filter(({d}) => d.by.length === 1 && d.by[0] === opp).length;
+ const jg = early.filter(({d, g}) => { const j = g.teams[1].find(p => p.role === 'JUNGLE'); return j && d.by.includes(j.champion); }).length;
+ const avg = (f) => { const v = gs.map(f).filter(x => x != null); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
+ const cs10 = avg(g => g.csDiff10), gd15 = avg(g => g.goldDiff15), w = gs.filter(g => g.win).length;
+ if (gs.length) {
+  if (solo >= 2 && solo >= early.length / 2) out.push({kind: 'work', title: `respect ${opp}'s kill pressure`, text: `${solo} of your ${early.length} deaths before 14 min in this lane were to ${esc(opp)} alone. Trade only when their key spell is down, and keep the wave near your tower until you're ahead.`});
+  if (jg >= 2 && jg >= gs.length) out.push({kind: 'work', title: 'track their jungler', text: `${jg} of your early deaths in ${gs.length} game${gs.length > 1 ? 's' : ''} here involved the enemy jungler. Ward river by 3:00 and back off when the jungler hasn't shown for a while.`});
+  if (cs10 != null && cs10 <= -5) out.push({kind: 'work', title: 'hold CS in this lane', text: `You're ${signed(Math.round(cs10))} CS at 10 min against ${esc(opp)}. Give up the trade, not the wave: last-hit first and let them push into your tower.`});
+  if (gd15 != null && gd15 >= 300 && w <= gs.length - w) out.push({kind: 'work', title: 'turn the lane win into towers', text: `You're ${signed(Math.round(gd15))} gold at 15 here but ${w}–${gs.length - w}. Shove and take plates or the tower before you join fights.`});
+  if (gs.length >= 3 && w / gs.length >= .6 && !out.length) out.push({kind: 'keep', title: 'how you play this lane', text: `You're ${w}–${gs.length - w} here. Keep doing what you've been doing.`});
+ }
+ if (tip) out.push({kind: 'work', title: tip.t.charAt(0).toLowerCase() + tip.t.slice(1), text: `${tip.p}${(isAP(you) ? tip.ap : tip.ad) ? ' ' + (isAP(you) ? tip.ap : tip.ad) : ''}`, gen: true});
+ return {out, cs10, gd15, w, solo, early: early.length};
+}
+
+function matches() {
+ const all = pool();
+ if (!all.length) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ const champs = champsIn(all);
+ if (!champs.some(([c]) => c === muChamp)) { muChamp = champs[0][0]; muOpp = null; }
+ const mine = all.filter(g => g.champion === muChamp);
+ const faced = tally(mine, g => g.opponent).map(r => ({...r, gs: mine.filter(g => g.opponent === r.k)}));
+ if (!muOpp) muOpp = mine.find(g => g.opponent) ? mine.find(g => g.opponent).opponent : null;
+ const gs = mine.filter(g => g.opponent === muOpp), A = muOpp ? matchAdvice(muChamp, muOpp, gs) : null;
+ const byTag = tally(mine.filter(g => tagOf(g.opponent)), g => tagOf(g.opponent));
+ const dots = gs => `<span class="mdots">${gs.slice(0, 12).map(g => `<i class="${g.win ? 'met' : 'miss'}"></i>`).join('')}</span>`;
+ const row = o => `<li><button class="mrow" data-opp="${esc(o.k)}" aria-pressed="${o.k === muOpp}"><span class="mn"><b>${esc(o.k)}</b> <span class="muted">${o.w}–${o.n - o.w}</span></span>${dots(o.gs)}</button></li>`;
+ const hard = faced.filter(o => o.n >= 2 && o.wr < .5).sort((a, b) => a.wr - b.wr).slice(0, 4), best = faced.filter(o => o.n >= 2 && o.wr > .5).sort((a, b) => b.wr - a.wr).slice(0, 4);
+ const names = Object.values(D.champInfo).map(c => c.name).sort(), facedSet = new Set(faced.map(o => o.k));
+ const idOf = n => Object.keys(D.champInfo).find(k => D.champInfo[k].name === n) || n;
+ app.innerHTML = `<section class="band first"><h1>Matchups</h1>
+  <div class="pick"><label><span>You</span><select id="muc">${champs.map(([c, n]) => `<option value="${esc(c)}"${c === muChamp ? ' selected' : ''}>${esc(c)} (${n})</option>`).join('')}</select></label>
+   <label><span>vs</span><select id="muo"><optgroup label="Played against">${faced.map(o => `<option value="${esc(o.k)}"${o.k === muOpp ? ' selected' : ''}>${esc(o.k)} (${o.w}–${o.n - o.w})</option>`).join('')}</optgroup>
+    <optgroup label="All champions">${names.filter(n => !facedSet.has(idOf(n))).map(n => `<option value="${esc(idOf(n))}"${idOf(n) === muOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label></div>
+  ${muOpp ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(muChamp)} vs ${esc(muOpp)}</h2><span>${esc(tagOf(muOpp) || '')}</span></div>
+   ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
+    <div class="mgames">${gs.slice(0, 6).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
+    : `<p class="muted" style="margin:6px 0 0">No games against ${esc(muOpp)} on ${esc(muChamp)} yet. Here's what to expect from a ${esc((tagOf(muOpp) || 'champion').toLowerCase())}.</p>`}
+   ${A.out.map(r => recHTML(r).replace('<b>Try:', r.gen ? `<b>${esc(tagOf(muOpp))}s:` : '<b>Try:')).join('')}
+   ${byTag.length ? `<p class="cap">On ${esc(muChamp)}: ${byTag.map(t => `${t.w}–${t.n - t.w} vs ${esc(t.k)}s`).join(' · ')}</p>` : ''}</div>` : ''}
+ </section>
+ <section class="band" style="padding-top:0"><div class="grid2">
+  <div><h2>Hardest lanes</h2>${hard.length ? `<ul class="mlist">${hard.map(row).join('')}</ul>` : '<p class="muted">No losing matchup with 2+ games.</p>'}</div>
+  <div><h2>Best lanes</h2>${best.length ? `<ul class="mlist">${best.map(row).join('')}</ul>` : '<p class="muted">No winning matchup with 2+ games yet.</p>'}</div></div>
+  <details class="all"><summary>All ${faced.length} opponents on ${esc(muChamp)}</summary><ul class="mlist">${faced.map(row).join('')}</ul></details></section>`;
+ $('#muc').onchange = e => { muChamp = e.target.value; muOpp = null; route(); };
+ $('#muo').onchange = e => { muOpp = e.target.value; route(); };
+ app.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { muOpp = b.dataset.opp; route(); scrollTo({top: 0, behavior: 'smooth'}); });
+}
+
+/* ---------- Last game: the decisions that swung your most recent ranked game ---------- */
+const FIX = {
+ death: 'Before walking into fog on the enemy side, check where their jungler and mid were last seen. Push side waves only with vision or when they show elsewhere.',
+ fight: 'Fight when your team is grouped and you have the numbers. If you start a fight by dying first, wait for your engage to go in before you step up.',
+ absent: 'When an objective is about to spawn, be at the pit a minute early instead of farming far away.',
+ back: 'Check objective timers before you back: recall at least 90 seconds before a spawn, or stay and help.',
+ lane: 'Lane: last-hit first and trade only when their key spell is down; your lead at 15 sets up the mid game.',
+};
+const REPEAT = {
+ pick: 'Picks like this one: catch someone alone in a side lane, then move straight to the next objective.',
+ fight: 'Fights like this one: grouped, with numbers, and converted into an objective.',
+ lane: 'Your laning: keep the same trading pattern and wave control.',
+};
+const fixOf = m => {
+ if (m.kind !== 'fight') return FIX[m.kind] || '';
+ if (/nearby/i.test(m.detail)) return 'You were close but did not join. Either commit with your team or stay fully out of range; half in costs the fight.';
+ if (/without you|were dead|were away/i.test(m.title + m.detail)) return FIX.absent;
+ if (/died first/i.test(m.detail)) return 'You died first, so your team fought a player down. Let your engage go in before you step forward.';
+ if (/and died/i.test(m.detail)) return 'You got takedowns but died staying in. Once the first kills land, step back to safety and let your team finish.';
+ return FIX.fight;
+};
+function drawTeamGold(fig, g, keys) {
+ const svg = fig.querySelector('svg'), tg = g.teamGold;
+ const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const L = 8, R = 8, T = 16, B = 22, xm = tg.length - 1 || 1;
+  const {top} = niceTicks(Math.max(...tg.map(Math.abs), 1000), 2);
+  const x = m => L + (W - L - R) * m / xm, y = v => T + (H - T - B) / 2 * (1 - v / top);
+  const line = tg.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  const area = `${line}L${x(xm)} ${y(0)}L${x(0)} ${y(0)}Z`;
+  let h = `<defs><clipPath id="tga"><rect width="${W}" height="${y(0)}"/></clipPath><clipPath id="tgb"><rect y="${y(0)}" width="${W}" height="${H}"/></clipPath></defs>`;
+  if (g.turn) h += `<rect x="${x(g.turn.t0)}" y="${T - 6}" width="${x(g.turn.t1) - x(g.turn.t0)}" height="${H - T - B + 6}" fill="var(--ink)" opacity=".07" rx="4"/><text x="${(x(g.turn.t0) + x(g.turn.t1)) / 2}" y="${T - 8}" text-anchor="middle" font-size="11" fill="var(--ink2)">turning point</text>`;
+  h += `<line x1="${L}" x2="${W - R}" y1="${y(0)}" y2="${y(0)}" stroke="var(--axis)"/>`;
+  h += `<text x="${L + 2}" y="${y(top) + 10}" font-size="11" fill="var(--ink2)">+${(top / 1000).toFixed(0)}k ahead</text><text x="${L + 2}" y="${y(-top) - 4}" font-size="11" fill="var(--ink2)">${(top / 1000).toFixed(0)}k behind</text>`;
+  for (let m = 5; m < xm; m += 5) h += `<text x="${x(m)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${m}′</text>`;
+  h += `<path d="${area}" fill="var(--blue)" opacity=".18" clip-path="url(#tga)"/><path d="${area}" fill="var(--red)" opacity=".18" clip-path="url(#tgb)"/>
+   <path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  keys.forEach((m, i) => { const v = tg[Math.min(xm, Math.round(m.t))]; h += `<circle cx="${x(m.t)}" cy="${y(v)}" r="9" fill="${m.good ? 'var(--blue)' : 'var(--red)'}" stroke="var(--bg)" stroke-width="2"/><text x="${x(m.t)}" y="${y(v)}" dy=".35em" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" class="in">${i + 1}</text>`; });
+  svg.innerHTML = h;
+ };
+ observe(fig, draw);
+}
+function lastGame() {
+ const g = D.games.find(x => !x.remake && x.moments);
+ if (!g) { app.innerHTML = '<div class="band"><p class="empty">No analyzed ranked game yet.</p></div>'; return; }
+ const keys = g.moments.filter(m => m.key), rest = g.moments.filter(m => !m.key);
+ const goods = g.moments.filter(m => m.good === true).sort((a, b) => b.score - a.score), bads = g.moments.filter(m => m.good === false).sort((a, b) => b.score - a.score);
+ const tw = g.turn ? g.moments.filter(m => m.turn && m.good !== null) : [];
+ const verdict = g.turn ? `${g.win ? 'You pulled ahead' : 'The game slipped away'} from ${g.turn.t0}:00 to ${g.turn.t1}:00, a ${signed(g.turn.swing)} team gold swing${tw.length ? `: ${tw.map(m => m.title.replace(/ \(.*\)$/, '').toLowerCase()).slice(0, 2).join(', then ')}` : ''}.` : '';
+ const swingChip = m => m.swing == null ? '' : `<span class="sw ${m.swing >= 0 ? 'up' : 'dn'}">${signed(Math.round(m.swing / 10) * 10)} team gold</span>`;
+ const icon = m => m.good === true ? ICON.good : m.good === false ? ICON.critical : ICON.steady;
+ const kd = (m, i) => `<div class="km ${m.good ? 'good' : 'bad'}"><span class="kn">${i + 1}</span><div><div class="kt"><b>${esc(m.title)}</b><span>${mmss(m.t)}</span></div><p>${esc(m.detail)}</p>${swingChip(m)}</div></div>`;
+ const worst = l => l.slice().sort((a, b) => (a.swing ?? 0) - (b.swing ?? 0) || b.score - a.score)[0];
+ const fix = worst(bads.filter(m => m.key)) || worst(bads), rep = goods.find(m => m.key) || goods[0];
+ app.innerHTML = `<section class="band first">
+  <p class="eyebrow">Your last ranked game · ${new Date(g.start).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}</p>
+  <h1 class="${g.win ? 'w' : 'L'}" style="font-size:clamp(28px,4vw,40px)">${g.win ? 'Win' : 'Loss'} <span style="color:var(--ink)">as ${esc(g.champion)}${g.opponent ? ' vs ' + esc(g.opponent) : ''}</span></h1>
+  <p class="sub" style="margin-top:4px">${g.k}/${g.d}/${g.a} · ${Math.round(g.minutes)} min · ${signed(g.goldDiff15)} gold vs your laner at 15</p>
+  <div class="stand" style="margin-top:14px"><div class="sh"><h2>Where it was decided</h2><span>your team's gold lead</span></div>
+   ${verdict ? `<p class="lh">${esc(verdict)}</p>` : ''}
+   <div class="fig" id="tgold" style="min-height:170px"><svg role="img" aria-label="Team gold lead by minute with the key moments numbered"></svg></div></div>
+  <div class="stand"><div class="sh"><h2>Key decisions</h2></div>${keys.map(kd).join('')}</div>
+  ${fix || rep ? `<div class="stand"><div class="sh"><h2>Next game</h2></div>
+   ${rep ? `<div class="rec keep">${ICON.good}<div><b>Repeat: ${esc(rep.title.replace(/ \(.*\)$/, ''))}</b><p>${esc(REPEAT[rep.kind] || 'More of this.')}</p></div></div>` : ''}
+   ${fix ? `<div class="rec work">${ICON.target}<div><b>Fix: ${esc(fix.title.replace(/ \(.*\)$/, ''))} (${mmss(fix.t)})</b><p>${esc(fixOf(fix))}</p></div></div>` : ''}</div>` : ''}
+  ${rest.length ? `<details class="all"><summary>${rest.length} other moments</summary><ul class="mom">${rest.map(m => `<li>${icon(m)}<span class="mt2">${mmss(m.t)}</span><span><b>${esc(m.title)}</b> <span class="muted">${esc(m.detail)}</span></span></li>`).join('')}</ul></details>` : ''}
+  <p style="margin-top:16px"><a href="#game-${esc(gameNum(g.id))}">Full breakdown of this game →</a></p>
+ </section>`;
+ drawTeamGold($('#tgold'), g, keys);
+}
+
+function game(num) {
+ const g = D.games.find(x => x.id.split('_')[1] === num);
+ if (!g) { app.innerHTML = '<p class="empty">Game not found. <a href="#matches">Back to matches</a></p>'; return; }
+ const head = `<a class="back" href="#matches">← Matchups</a><h1>${g.remake ? 'Remake' : g.win ? 'Win' : 'Loss'} as ${esc(g.champion)}${g.opponent ? ' vs ' + esc(g.opponent) : ''}</h1>
+  <p class="sub">${new Date(g.start).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'})} · ${Math.round(g.minutes)} minutes · ${esc(roleName(g.role))} · ${g.side === 'blue' ? 'Blue' : 'Red'} side · patch ${esc(g.patch)}</p>`;
+ if (g.remake) { app.innerHTML = `<section class="band">${head}<p class="muted">This game ended in a remake, so there is nothing to analyze.</p></section>`; return; }
+ const T = D.targets[g.role] || {};
+ const pts = [...g.takedowns.map(k => ({...norm(k, g.side), kind: 'kill', tip: `${mmss(k.t)} · ${k.kill ? 'You killed' : 'You assisted on'} ${esc(k.victim)}`})),
+  ...g.deaths.map((d, i) => ({...norm(d, g.side), kind: 'death', num: i + 1, tip: `<b>Death ${i + 1}</b> · ${mmss(d.t)}<br>Killed by ${esc(d.by.join(', ') || d.killer)}`}))];
+ const where = d => d.zone === 'base' ? 'base' : d.zone === 'river' ? 'river' : `${d.zone}, ${d.side === 'own' ? 'your side' : d.side === 'enemy' ? 'enemy side' : 'river'}`;
+ app.innerHTML = `<section class="band">${head}
+  <div class="tiles">
+   ${tile('K / D / A', `${g.k} / ${g.d} / ${g.a}`, `${pct(g.kp)} kill participation`)}
+   ${tile('CS at 10 min', g.cs10 ?? '—', g.csDiff10 != null ? `${signed(g.csDiff10)} vs opponent` : '')}
+   ${tile('Gold at 15 min', signed(g.goldDiff15), 'vs lane opponent')}
+   ${tile('CS per min', g.cspm, T.cspm ? `target ${T.cspm}` : '')}
+   ${tile('Vision per min', g.vispm.toFixed(2), `${g.wards} wards, ${g.ctrlPlaced} control`)}
+   ${tile('Damage share', pct(g.dmgShare), `${g.dmg.toLocaleString()} to champions`)}
+  </div></section>
+ <section class="band" style="padding-top:0"><h2>You vs ${esc(g.opponent || 'your opponent')}, minute by minute</h2>
+  <div class="chips" role="group" aria-label="Measure" style="margin:0 0 12px">${[['gold', 'Gold'], ['cs', 'CS'], ['xp', 'Experience']].map(([k, l]) => `<button class="chip" data-m="${k}" aria-pressed="${k === metric}">${l}</button>`).join('')}</div>
+  <div class="fig" id="lane" style="min-height:280px"><svg role="img" aria-label="Difference to lane opponent per minute"></svg></div>
+  <div class="legend"><span><i style="background:var(--blue)"></i>You are ahead</span><span><i style="background:var(--red)"></i>Opponent is ahead</span><span>Numbered red markers are your deaths. Hover the chart for exact numbers.</span></div></section>
+ <section class="band" style="padding-top:0"><div class="grid2">
+  <div><h2>Deaths and takedowns</h2><div class="mapbox" id="map"><svg role="img" aria-label="Map of this game's deaths and takedowns"></svg></div>
+   <div class="legend"><span><i style="background:var(--red)"></i>Your deaths (numbered)</span><span><i style="background:var(--blue)"></i>Your kills and assists</span></div></div>
+  <div><h2>${g.deaths.length} deaths</h2>${g.deaths.length ? `<div class="scroll"><table class="stack dth"><thead><tr><th>#</th><th class="n">Time</th><th>Where</th><th>Killed by</th><th>Then</th></tr></thead><tbody>
+   ${g.deaths.map((d, i) => `<tr><td><b>${i + 1}</b></td><td class="n">${mmss(d.t)}</td><td>${esc(where(d))}</td><td style="white-space:normal">${esc(d.by.join(', ') || d.killer)}</td><td style="white-space:normal">${[d.objLost && `Enemy took ${esc(d.objLost)}`, d.shutdown && `${d.shutdown}g shutdown`].filter(Boolean).join('; ') || '—'}</td></tr>`).join('')}
+   </tbody></table></div>` : '<p class="muted">No deaths this game.</p>'}
+   <h3 style="margin-top:28px">Objectives</h3><div class="objs" style="margin-top:10px">${g.objectives.filter(o => o.type !== 'Tower').map(o => `<span class="obj"><i style="background:${o.ours ? 'var(--blue)' : 'var(--red)'}"></i><b>${mmss(o.t)}</b>${esc(o.type)} · ${o.ours ? 'your team' : 'enemy'}</span>`).join('') || '<span class="muted">None</span>'}</div>
+   <p class="cap">Towers: your team took ${g.objectives.filter(o => o.type === 'Tower' && o.ours).length}, the enemy took ${g.objectives.filter(o => o.type === 'Tower' && !o.ours).length}.</p></div>
+ </div></section>
+ <section class="band" style="padding-top:0"><h2>Build and backs</h2>
+  <p class="sub" style="margin:0 0 14px">${g.firstItem != null ? `First item done at <b>${mmss(g.firstItem)}</b>` : 'No completed item'}${g.bootsT != null ? `, boots at <b>${mmss(g.bootsT)}</b>` : ''}. ${g.backs.length} backs, ${g.backs.filter(b => b.death).length} of them after a death. The enemy dealt ${pct(g.enemyPhys)} physical damage${g.enemyHealers.length ? `; healers: ${esc(g.enemyHealers.join(', '))} (anti-heal ${g.antiHeal ? 'bought' : 'not bought'})` : ''}.</p>
+  <div class="scroll"><table class="backs stack"><thead><tr><th class="n">Time</th><th>Back</th><th class="n">Gold before</th><th class="n">Spent</th><th>Bought</th><th>Then</th></tr></thead><tbody>
+  ${g.backs.map(b => `<tr><td class="n">${mmss(b.t)}</td><td>${b.death ? '<span class="L">After death</span>' : 'Recall'}</td><td class="n">${b.had.toLocaleString()}</td><td class="n">${b.spent.toLocaleString()}</td>
+   <td class="items full">${b.items.map(i => (D.items[i] || {}).legendary ? `<b>${esc(itemName(i))}</b>` : esc(itemName(i))).join(', ')}</td>
+   <td class="full" style="white-space:normal">${[b.objLost && `Enemy took ${esc(b.objLost)}`, !b.death && b.t < 20 && b.spent < 800 && !b.done && 'Low-value back'].filter(Boolean).join('; ') || '—'}</td></tr>`).join('') || '<tr><td colspan="6" class="muted">No backs recorded.</td></tr>'}
+  </tbody></table></div>
+  <p class="cap">Gold before is what you held at the previous minute mark. Completed items are in bold.</p></section>
+ <section class="band" style="padding-top:0"><div class="grid2">
+  <div><h2>Skill order</h2><div class="skills">${['Q', 'W', 'E', 'R'].map(k => `<div class="muted"><b>${k}</b></div>` + Array.from({length: 18}, (_, i) => `<div class="${g.skills[i] === k ? 'on' : 'r'}">${g.skills[i] === k ? i + 1 : ''}</div>`).join('')).join('')}</div></div>
+  <div><h2>Scoreboard</h2><div class="teams">${g.teams.map((tm, ti) => `<table><thead><tr><th>${ti ? 'Enemy team' : 'Your team'}</th><th class="n">K / D / A</th></tr></thead><tbody>${tm.map(p => `<tr class="${p.me ? 'me' : ''}"><td>${esc(p.champion)} <span class="muted">${esc(roleName(p.role))}</span></td><td class="n">${p.k} / ${p.d} / ${p.a}</td></tr>`).join('')}</tbody></table>`).join('')}</div></div>
+ </div></section>`;
+ app.querySelectorAll('[data-m]').forEach(b => b.onclick = () => { metric = b.dataset.m; const y = scrollY; route(); scrollTo(0, y); });
+ if (g.lane && g.lane[0] && 'oGold' in g.lane[0]) drawLane($('#lane'), g); else $('#lane').innerHTML = '<p class="muted">No lane opponent found for this game.</p>';
+ drawMap($('#map'), pts);
+}
+
+let lastView = '';
+function route() {
+ observers.forEach(o => o.disconnect()); observers = []; hideTip();
+ if (!D) return;
+ const h = location.hash.slice(1), v = h.startsWith('game-') ? 'game' : ['matches', 'builds', 'trends', 'goals', 'last'].includes(h) ? h : 'overview';
+ document.querySelectorAll('.tabbar a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+ if (v === 'game') game(h.slice(5)); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'last') lastGame(); else overview();
+ if (h !== lastView) scrollTo(0, 0);
+ lastView = h;
+ $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
+ document.body.classList.toggle('nohero', v !== 'overview'); sbarUpdate();
+ if (slideDir) { app.classList.remove('sl', 'sr'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'sl' : 'sr'); slideDir = 0; }
+ app.querySelectorAll('table.stack td').forEach(td => { if (td.textContent.trim() === '—') td.classList.add('empty'); });
+}
+addEventListener('hashchange', route);
+
+// Swipe left/right anywhere (except on charts and form controls) to move between tabs.
+const TABS = ['overview', 'last', 'goals', 'builds', 'trends', 'matches'];
+let slideDir = 0, swipe = null;
+document.addEventListener('touchstart', e => {
+ const t = e.touches[0];
+ swipe = e.touches.length === 1 && D && !e.target.closest('input,select,textarea,.fig,.settings,.connect,svg')
+  && t.clientX > 24 && t.clientX < innerWidth - 24 ? {x: t.clientX, y: t.clientY, at: Date.now()} : null;
+}, {passive: true});
+document.addEventListener('touchend', e => {
+ if (!swipe) return;
+ const t = e.changedTouches[0], dx = t.clientX - swipe.x, dy = t.clientY - swipe.y, s = swipe; swipe = null;
+ if (Math.abs(dx) < 60 || Math.abs(dx) < 1.8 * Math.abs(dy) || Date.now() - s.at > 700) return;
+ const h = location.hash.slice(1) || 'overview', i = TABS.indexOf(h);
+ if (i < 0) { if (dx > 0 && h.startsWith('game-')) history.back(); return; }
+ const j = i + (dx < 0 ? 1 : -1);
+ if (j < 0 || j >= TABS.length) return;
+ slideDir = dx < 0 ? 1 : -1; location.hash = TABS[j];
+}, {passive: true});
+
+function header() {
+ const r = D.rank, tier = r ? `${r.tier[0] + r.tier.slice(1).toLowerCase()} ${r.rank}` : 'Unranked';
+ $('#rank').hidden = false;
+ $('#rank').innerHTML = `<b>${esc(tier)}</b>`;
+ const sel = $('#role'); sel.innerHTML = roleOptions();
+ const b = D.banner;
+ if (b) {
+  $('#hero').style.backgroundImage = SRC === 'github'
+   ? `url('https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${b.champion.replace(/[^A-Za-z0-9]/g, '')}_0.jpg')`
+   : `url('banner.jpg?c=${encodeURIComponent(b.champion)}')`;
+  $('#champ').hidden = false;
+  $('#champ').innerHTML = `<b>${esc(b.champion)}</b>&nbsp;· ${b.wins}–${b.games - b.wins}`;
+  $('#champ').title = `Your best champion lately: ${b.wins}–${b.games - b.wins} in your last ${b.window} games, ${b.kda.toFixed(1)} KDA`;
+ }
+ const real = D.games.filter(g => !g.remake), oldest = D.games[D.games.length - 1], newest = D.games[0];
+ $('#acct').innerHTML = `<dt>Riot ID</dt><dd>${esc(D.player.name)}#${esc(D.player.tag)}</dd>
+  <dt>Server</dt><dd>${esc(D.player.platform.toUpperCase())}</dd>
+  ${r ? `<dt>Rank</dt><dd>${esc(tier)}, ${r.leaguePoints} LP</dd><dt>This season</dt><dd>${r.wins}W ${r.losses}L</dd>` : ''}
+  <dt>Games analyzed</dt><dd>${real.length} ranked Solo/Duo</dd>
+  ${newest ? `<dt>Covering</dt><dd>${day(oldest.start)} – ${day(newest.start)}</dd>` : ''}
+  ${D.generated ? `<dt>Last updated</dt><dd>${new Date(D.generated).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'})}</dd>` : ''}`;
+}
+$('#role').onchange = ev => { role = ev.target.value; catF = 'All'; try { localStorage.setItem('coach-role', role); } catch (e) {} route(); };
+const gear = $('#gear'), panel = $('#settings');
+const setPanel = open => { panel.hidden = !open; gear.setAttribute('aria-expanded', open); };
+gear.onclick = ev => { ev.stopPropagation(); setPanel(panel.hidden); };
+document.addEventListener('click', ev => { if (!panel.hidden && !panel.contains(ev.target)) setPanel(false); });
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape' && !panel.hidden) { setPanel(false); gear.focus(); } });
+
+// Data comes from data.json next to the page (local server or artifact). On the public
+// web app there is no data.json: it is read from the private lol-coach repository with a
+// read-only GitHub token that is stored only in this browser.
+let SRC = 'local';
+const GH_KEY = 'coach-gh', GH_REPO = 'lol-coach', GH_REF = 'data';
+const ghGet = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)); } catch (e) { return null; } };
+async function ghFetch(c) {
+ const h = {Authorization: 'Bearer ' + c.token, 'X-GitHub-Api-Version': '2022-11-28'};
+ if (!c.owner) {
+  const u = await fetch('https://api.github.com/user', {headers: h});
+  if (!u.ok) throw new Error('GitHub did not accept that token.');
+  c.owner = (await u.json()).login;
+ }
+ const r = await fetch(`https://api.github.com/repos/${c.owner}/${c.repo || GH_REPO}/contents/data.json?ref=${GH_REF}`,
+  {headers: {...h, Accept: 'application/vnd.github.raw+json'}, cache: 'no-store'});
+ if (r.status === 401) throw new Error('GitHub did not accept that token. It may have expired.');
+ if (r.status === 404) throw new Error(`The token can't read ${c.repo || GH_REPO}. Check that it has access to that repository with Contents: Read.`);
+ if (!r.ok) throw new Error('GitHub error ' + r.status);
+ return r.json();
+}
+function connectScreen(err) {
+ $('#hero').hidden = true; document.querySelector('.tabbar').hidden = true; document.body.classList.add('nohero'); sbarUpdate();
+ const tok = 'https://github.com/settings/personal-access-tokens/new?name=Ranked%20coach&description=Read%20match%20data&expires_in=none&contents=read';
+ app.innerHTML = `<section class="connect"><h2>Connect your data</h2>
+  <p class="cap">Your match data stays in your private GitHub repository. This device reads it with a read-only token that is saved only in this browser.</p>
+  <ol><li><a href="${tok}" target="_blank" rel="noopener">Make an access token</a>. Under <i>Repository access</i> choose <i>Only select repositories</i> and pick <b>${GH_REPO}</b>. Check that <i>Contents</i> is <i>Read-only</i>, then generate it and copy it.</li>
+  <li>Paste it here:<input id="ghtok" type="password" autocomplete="off" autocapitalize="off" placeholder="github_pat_…" aria-label="Access token"><button class="btn" id="ghgo">Connect</button>${err ? `<p class="err">${esc(err)}</p>` : ''}</li></ol></section>`;
+ $('#ghgo').onclick = async () => {
+  const token = $('#ghtok').value.trim(); if (!token) return;
+  $('#ghgo').disabled = true; $('#ghgo').textContent = 'Connecting…';
+  const c = {token, repo: GH_REPO};
+  try { const d = await ghFetch(c); localStorage.setItem(GH_KEY, JSON.stringify(c)); show(d, 'github'); }
+  catch (e) { connectScreen(e.message); }
+ };
+}
+function show(d, src) {
+ D = d; SRC = src;
+ $('#hero').hidden = false; document.querySelector('.tabbar').hidden = false;
+ $('#disconnect').hidden = src !== 'github';
+ $('#snapnote').textContent = src === 'github' ? 'Updates daily at 5:50 am Pacific. Ask Claude for an update after a game.' : $('#snapnote').textContent;
+ try { const saved = localStorage.getItem('coach-role'); role = saved && D.views[saved] ? saved : (D.mainRole || 'ALL'); } catch (e) { role = D.mainRole || 'ALL'; }
+ header(); route();
+}
+$('#disconnect').onclick = () => { localStorage.removeItem(GH_KEY); localStorage.removeItem('coach-data'); setPanel(false); connectScreen(); };
+// Status-bar strip: covers text scrolling under the clock in the home-screen app.
+// On Summary it stays clear until the banner has scrolled away.
+function sbarUpdate() {
+ const h = $('#hero'), on = h.hidden || h.getBoundingClientRect().bottom <= parseFloat(getComputedStyle($('#sbar')).height);
+ $('#sbar').classList.toggle('on', on);
+}
+addEventListener('scroll', sbarUpdate, {passive: true});
+if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
+async function load() {
+ let res = null;
+ try { res = await fetch('data.json', {cache: 'no-store'}); } catch (e) {}
+ if (res && res.ok && (res.headers.get('content-type') || '').includes('json')) {
+  try { return show(await res.json(), 'local'); } catch (e) {}
+ }
+ if (res && res.status === 404 && (res.headers.get('content-type') || '').includes('json')) {
+  // coach.py serve without data yet
+  app.innerHTML = `<p class="empty">${esc((await res.json().catch(() => ({}))).error || 'No data yet.')}<br>Run <code>python3 coach.py fetch</code> or press Refresh games.</p>`;
+  return;
+ }
+ const c = ghGet();
+ if (!c) return connectScreen();
+ let cached = null;
+ try { cached = JSON.parse(localStorage.getItem('coach-data')); } catch (e) {}
+ if (cached) show(cached, 'github');
+ try {
+  const d = await ghFetch(c);
+  try { localStorage.setItem('coach-data', JSON.stringify(d)); } catch (e) {}
+  if (!cached || cached.generated !== d.generated) show(d, 'github');
+ } catch (e) { if (!cached) connectScreen(e.message); }
+}
+
+// Refresh button: only when served by coach.py, which has the API key.
+async function poll() {
+ const st = await fetch('api/status').then(r => r.ok ? r.json() : null).catch(() => null);
+ if (!st || !st.live) return;
+ const btn = $('#refresh'), msg = $('#status');
+ $('#refreshbox').hidden = false; $('#snapnote').hidden = true; btn.disabled = st.running; msg.hidden = !(st.running || st.error);
+ msg.textContent = st.error ? 'Refresh failed: ' + st.error : st.running ? (st.log[0] || 'Starting…') : '';
+ return st.running ? 'running' : 'done';
+}
+const wait = async () => { const s = await poll(); if (s === 'running') setTimeout(wait, 1500); else if (s) load(); };
+$('#refresh').onclick = async () => { $('#refresh').disabled = true; await fetch('api/refresh', {method: 'POST'}); wait(); };
+load(); poll().then(s => s === 'running' && setTimeout(wait, 1500));
+}
+</script>
+</body>
+</html>
