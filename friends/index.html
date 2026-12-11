@@ -221,7 +221,7 @@ body.nohero{padding-top:var(--sat)}
 .gslots .ar{color:var(--ink2);font-size:18px;padding-top:10px;gap:0}.gslots .sp{width:8px}
 .gswap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
 .gswap li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums}
-.gw{font-size:14px;color:var(--ink2)}.gs{display:flex;align-items:center;gap:6px}.gs b{font-size:14px}.gs i{color:var(--ink2);font-style:normal}
+.gw{font-size:14px;color:var(--ink2);display:flex;flex-direction:column}.gw small{font-size:11px;color:var(--c3)}.gs{display:flex;align-items:center;gap:6px}.gs b{font-size:14px}.gs i{color:var(--ink2);font-style:normal}
 .gd{font-size:13px;font-weight:600;color:var(--blue)}
 @media(max-width:420px){.ico{width:38px;height:38px}.gslots{gap:4px}.gslots .ar{padding-top:8px;font-size:15px}}
 .cmpg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
@@ -229,6 +229,8 @@ body.nohero{padding-top:var(--sat)}
 .ch{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:8px;flex-wrap:wrap}
 .ch h3{font-size:14px;color:var(--ink2);font-family:Inter,sans-serif;font-weight:600;margin:0}
 .cv{font-size:14px;font-weight:600}.cv.good{color:var(--blue)}.cv.warn{color:var(--warn)}.cv.flat{color:var(--ink2)}.cv em{font-style:normal;color:var(--blue);margin-left:4px}
+.csub{font:600 11px Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;color:var(--ink2);margin:10px 0 6px}
+.cvx{margin:0 0 6px;font-size:13px;color:var(--ink2);line-height:1.4;border-left:2px solid var(--c3);padding-left:8px}.cvx b{color:var(--ink)}
 .crows{list-style:none;margin:0;padding:0;display:grid;gap:7px}
 .crows li{display:grid;grid-template-columns:32px minmax(0,1fr) 64px 42px;align-items:center;gap:8px;font-variant-numeric:tabular-nums;font-size:14px}
 .cn{display:flex;flex-direction:column;line-height:1.25}.cn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn small{font-size:12px;color:var(--ink2);display:flex;align-items:center}
@@ -746,6 +748,9 @@ function newChampBuilds() {
   <div class="carryhd">${ICON.target}<div><b>No games on ${esc(champName(champ))} yet</b><p>After a few games this tab compares your items and runes. Until then, here are your item habits from every champion.</p></div></div>
   <ul class="tlist" style="margin-top:12px">${rows.map(([l, v, c, sub, todo]) => `<li class="tm"><div class="tm1"><b>${l}</b><span class="tnow">${v}</span></div>
    <div class="tm2"><span class="tst" style="color:${TS_COL[c]}"><i>${c === 'good' ? '✓' : '!'}</i>${c === 'good' ? 'Carry this over' : 'Fix this first'}</span></div><p class="hbt" style="margin-bottom:0">${sub} ${todo}</p></li>`).join('')}</ul>
+  ${(() => { const C = crowdFor(champ, tRole()); return C ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>What higher ranks build</h2><span>${C.n} games</span></div>
+   <p class="lh" style="margin-top:6px">${esc(D.crowd.tiers)} players on ${esc(champName(champ))}: start here.</p>
+   <div class="cmpg">${SLOTS.map(([t, cat, k, n]) => slotCompare(t, [], k, n, 3, crowdRows(C, cat))).join('')}${!C.first ? slotCompare('Items they finish', [], 'i', itemName, 3, crowdRows(C, 'items')) : ''}</div></div>` : ''; })()}
   ${tag && CLASS_TIPS[tag] ? `<div class="rec work" style="margin-top:14px">${ICON.target}<div><b>Playing a ${esc(tag.toLowerCase())}</b><p>${esc(CLASS_TIPS[tag])}</p></div></div>` : ''}</section>`;
 }
 
@@ -960,11 +965,34 @@ function choiceRec(rows, what, name, min) {
 }
 
 // Icons are built into data.json (D.icons.i items, D.icons.r runes) so they work everywhere.
-const ico = (kind, id, name, cls = '') => { const src = D.icons && D.icons[kind] && D.icons[kind][id];
+const ico = (kind, id, name, cls = '') => { const src = (D.icons && D.icons[kind] && D.icons[kind][id]) || (kind === 'i' && D.ddv && SRC === 'github' ? `https://ddragon.leagueoflegends.com/cdn/${D.ddv}/img/item/${id}.png` : null);
  return src ? `<img class="ico ${cls}" src="${src}" alt="${esc(name)}" title="${esc(name)}">` : `<span class="ico noico ${cls}" title="${esc(name)}">${esc(name.split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span>`; };
 // One choice (e.g. first item): verdict on top, then the options you played enough, as win-rate bars.
-function slotCompare(title, rows, kind, name, min) {
- if (!rows.length) return '';
+// Higher-rank totals (D.crowd): per "Champion|ROLE", options as [id, games, wins].
+const CROWD_MIN = 10;
+function crowdFor(c, r) {
+ const x = D.crowd && D.crowd.champs[`${c}|${r}`];
+ if (x) return x;
+ if (!D.crowd) return null;
+ const keys = Object.keys(D.crowd.champs).filter(k => k.startsWith(c + '|')).sort((a, b) => D.crowd.champs[b].n - D.crowd.champs[a].n);
+ return keys.length ? D.crowd.champs[keys[0]] : null;
+}
+const crowdRows = (C, cat) => C && C[cat] ? C[cat].map(([k, n, w]) => ({k, n, w, wr: w / n, pick: n / C.n})).filter(r => r.n >= CROWD_MIN) : [];
+// A higher-rank pick worth trying: picked often enough, and it wins clearly more than your usual does for them.
+function crowdPick(cr, mine, min) {
+ // Small samples swing, so rank by a win rate pulled toward 50% (as if 10 extra games at 50%).
+ const adj = r => (r.w + 5) / (r.n + 10);
+ const pool = cr.filter(r => r.n >= 15 && r.pick >= .08);
+ if (!pool.length) return null;
+ const best = pool.slice().sort((a, b) => adj(b) - adj(a))[0], usual = mine[0] && cr.find(r => String(r.k) === String(mine[0].k));
+ const tried = mine.find(r => String(r.k) === String(best.k) && r.n >= min);
+ if (tried || (mine[0] && String(mine[0].k) === String(best.k))) return null;
+ if (best.wr < .52 || adj(best) < .51) return null;
+ if (usual && adj(best) - adj(usual) < .03) return null;
+ return {best, usual};
+}
+function slotCompare(title, rows, kind, name, min, cr = []) {
+ if (!rows.length && !cr.length) return '';
  const ok = rows.filter(r => r.n >= min), few = rows.filter(r => r.n < min);
  const most = ok[0], best = ok.length ? ok.slice().sort((a, b) => b.wr - a.wr)[0] : null;
  let v;
@@ -975,12 +1003,19 @@ function slotCompare(title, rows, kind, name, min) {
  const row = r => { const tag = r === most ? '<i class="tag">usual</i>' : best && r === best && ok.length > 1 ? '<i class="tag b">best</i>' : '';
   return `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${tag}${r.n} games</small></span>
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`; };
+ if (!rows.length) v = cr.length ? ['flat', `Most built: ${esc(name(cr[0].k))}`] : v;
+ const cp = crowdPick(cr, rows, min), mineIds = new Set(rows.map(r => String(r.k)));
+ const crow = r => `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${mineIds.has(String(r.k)) ? '<i class="tag">you use</i>' : ''}${pct(r.pick)} pick · ${r.n} games</small></span>
+  <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`;
  return `<div class="cslot"><div class="ch"><h3>${esc(title)}</h3><span class="cv ${v[0]}">${v[1]}</span></div>
-  ${ok.length ? `<ul class="crows">${ok.slice(0, 4).map(row).join('')}</ul>` : ''}
+  ${cp ? `<p class="cvx">Higher ranks: <b>${esc(name(cp.best.k))}</b> wins ${pct(cp.best.wr)} in ${cp.best.n} games${cp.usual ? `, vs ${pct(cp.usual.wr)} for your usual` : ''}. Worth a try.</p>` : ''}
+  ${ok.length ? `<h4 class="csub">You</h4><ul class="crows">${ok.slice(0, 4).map(row).join('')}</ul>` : ''}
+  ${cr.length ? `<h4 class="csub">${esc(D.crowd.tiers)}</h4><ul class="crows">${cr.slice(0, 3).map(crow).join('')}</ul>` : ''}
   ${few.length ? `<p class="cfew">Also tried: ${few.slice(0, 6).map(r => `${ico(kind, r.k, name(r.k), 'xs')}`).join('')}<span>${few.reduce((a, r) => a + r.n, 0)} game${few.reduce((a, r) => a + r.n, 0) > 1 ? 's' : ''}</span></p>` : ''}</div>`;
 }
 
-function glance(gs, first, second, third, boots, key, sec, recs) {
+const SLOTS = [['First item', 'first', 'i', id => itemName(id)], ['Second item', 'second', 'i', id => itemName(id)], ['Boots', 'boots', 'i', id => itemName(id)], ['Keystone', 'key', 'r', id => runeName(id)], ['Secondary tree', 'sec', 'r', id => runeName(id)]];
+function glance(gs, first, second, third, boots, key, sec, recs, cswaps = []) {
  const slot = (lbl, rows, kind, name) => rows[0] ? `<li>${ico(kind, rows[0].k, name(rows[0].k))}<small>${lbl}</small><b style="color:${wrCol(rows[0].wr)}">${pct(rows[0].wr)}</b></li>` : '';
  const items = [slot('1st', first, 'i', itemName), slot('2nd', second, 'i', itemName), slot('3rd', third, 'i', itemName)].filter(Boolean);
  const swaps = recs.filter(r => r.swap).sort((a, b) => b.score - a.score).slice(0, 2);
@@ -989,7 +1024,7 @@ function glance(gs, first, second, third, boots, key, sec, recs) {
  return `<div class="stand glance" style="margin-top:16px"><div class="sh"><h2>At a glance</h2><span>${wins}–${all - wins} on ${esc(buildChamp)} · ${pct(wins / all)}</span></div>
   <div class="gl"><div><h3 class="kh">Usual items</h3><ul class="gslots">${items.join('<li class="ar">›</li>')}${boots[0] ? `<li class="sp"></li>${slot('Boots', boots, 'i', itemName)}` : ''}</ul></div>
    <div><h3 class="kh">Usual runes</h3><ul class="gslots">${slot('Keystone', key, 'r', runeName)}${slot('Second', sec, 'r', runeName)}</ul></div></div>
-  ${swaps.length ? `<h3 class="kh" style="margin-top:14px">Swaps to try</h3><ul class="gswap">${swaps.map(r => { const {what, from, to} = r.swap, k = sk(what), n = nm(what);
+  ${swaps.length || cswaps.length ? `<h3 class="kh" style="margin-top:14px">Swaps to try</h3><ul class="gswap">${cswaps.map(x => `<li><span class="gw">${esc(x.t)}<small>higher ranks</small></span><span class="gs">${x.from ? ico(x.k, x.from.k, x.n(x.from.k), 'sm') + '<i>→</i>' : ''}${ico(x.k, x.to.k, x.n(x.to.k), 'sm')}<b style="color:${wrCol(x.to.wr)}">${pct(x.to.wr)}</b></span><span class="gd">${x.to.n}g</span></li>`).join('')}${swaps.map(r => { const {what, from, to} = r.swap, k = sk(what), n = nm(what);
    return `<li><span class="gw">${esc(what[0].toUpperCase() + what.slice(1))}</span><span class="gs">${ico(k, from.k, n(from.k), 'sm')}<b style="color:${wrCol(from.wr)}">${pct(from.wr)}</b><i>→</i>${ico(k, to.k, n(to.k), 'sm')}<b style="color:${wrCol(to.wr)}">${pct(to.wr)}</b></span><span class="gd">+${Math.round((to.wr - from.wr) * 100)} pts</span></li>`; }).join('')}</ul>` : ''}
   <p class="cap" style="margin:10px 0 0">Win rate with each pick on ${esc(buildChamp)}.</p></div>`;
 }
@@ -1018,14 +1053,17 @@ function builds() {
  const work = recs.filter(r => r.kind === 'work').sort((a, b) => b.score - a.score).slice(0, 3), keep = recs.filter(r => r.kind === 'keep').slice(0, 2);
  const pg = page[0] && page[0].k.split(',').map(Number);
  const third = tally(gs, g => g.build[2] ? g.build[2].id : null);
+ const usualRole = role === 'ALL' ? (tally(gs, g => g.role)[0] || {}).k : role, C = crowdFor(buildChamp, usualRole);
+ const mineBy = {first, second, boots, key, sec};
  app.innerHTML = `<section class="band first"><h1>${esc(buildChamp)} builds</h1>
   <p class="sub">${gs.length} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. Win rates on a few games swing a lot, so treat small samples as hints.</p>
   ${champs.length > 1 && champ === 'ALL' ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
-  ${glance(gs, first, second, third, boots, key, sec, recs)}
+  ${glance(gs, first, second, third, boots, key, sec, recs, C ? SLOTS.map(([t, cat, k, n]) => { const x = crowdPick(crowdRows(C, cat), mineBy[cat], min); return x && {t, k, n, from: mineBy[cat][0], to: x.best}; }).filter(Boolean).slice(0, 2) : [])}
   <div class="stand"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
   <div class="stand"><div class="sh"><h2>Compare your options</h2><span>win rate on ${esc(buildChamp)}</span></div>
    <p class="lh" style="margin-top:6px">For each choice: what you usually pick, what wins most, and whether to switch. Picks with fewer than ${min} games are listed under “Also tried”.</p>
-   <div class="cmpg">${[['First item', first, 'i', itemName], ['Second item', second, 'i', itemName], ['Boots', boots, 'i', itemName], ['Keystone', key, 'r', runeName], ['Secondary tree', sec, 'r', runeName]].map(([t, rows, k, n]) => slotCompare(t, rows, k, n, min)).join('')}</div>
+   <div class="cmpg">${SLOTS.map(([t, cat, k, n]) => slotCompare(t, mineBy[cat], k, n, min, crowdRows(C, cat))).join('')}</div>
+   ${C ? `<p class="cap" style="margin:12px 0 0">Higher ranks: ${C.n} ${esc(champName(buildChamp))} games in ${esc(D.crowd.tiers)} on the last ${D.crowd.patches.length} patches (${D.crowd.patches[0]}–${D.crowd.patches[D.crowd.patches.length - 1]}), updated daily. First and second item come from fewer games.</p>` : ''}
    ${fiAvg != null ? `<p class="cap" style="margin:12px 0 0">You finish your first item at ${mmss(fiAvg)} on average${fiT ? ` (mark: ${fiT}:00)` : ''}.</p>` : ''}</div>
  </section>`;
  app.querySelectorAll('[data-bc]').forEach(b => b.onclick = () => { buildChamp = b.dataset.bc; route(); });
