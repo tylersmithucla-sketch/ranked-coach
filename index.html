@@ -240,6 +240,21 @@ table.tight td:first-child{white-space:normal}table.tight th,table.tight td{padd
 .meters .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .meters .mbar s{position:absolute;left:66.67%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
 .stand+.stand{margin-top:14px}
+.form .fv{display:flex;gap:12px;align-items:flex-start;margin:10px 0 12px}
+.form .arw{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#ffffff10}
+.form .up .arw{color:var(--blue);background:color-mix(in srgb,var(--blue) 16%,transparent)}
+.form .down .arw{color:var(--red);background:color-mix(in srgb,var(--red) 16%,transparent)}
+.form .flat .arw{color:var(--warn);background:color-mix(in srgb,var(--warn) 16%,transparent)}
+.form .fv b{font-size:20px}.form .fv p{margin:2px 0 0;color:var(--ink2);font-size:15px;line-height:1.45}
+.fstrip{display:grid;grid-template-columns:repeat(10,1fr);gap:5px}
+.fstrip a{position:relative;aspect-ratio:1;border-radius:7px;display:grid;place-items:center;text-decoration:none;color:#06101c;font-weight:700;font-size:14px}
+.fstrip a s{position:absolute;top:3px;right:3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 0 1.5px #06101c}
+.fleg{display:flex;justify-content:space-between;gap:8px;margin-top:6px;font-size:11px;color:var(--ink2)}
+.fkey{margin:6px 0 0;font-size:12px;color:var(--ink2);line-height:1.6}
+.fkey i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 3px 0 4px;vertical-align:-1px}
+.fkey s{display:inline-block;width:7px;height:7px;border-radius:50%;background:#fff;vertical-align:0;margin-right:2px}
+.fparts{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px;font-size:14px}
+.fparts li{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.fparts i{width:8px;height:8px;border-radius:50%}.fparts span{color:var(--ink2)}
 .lh{margin:8px 0 12px;font-size:15px;color:var(--ink2)}.lh b{color:var(--ink)}
 .split{display:flex;gap:3px;height:12px;border-radius:6px;overflow:hidden}.split i{display:block}
 .three{list-style:none;margin:12px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
@@ -501,6 +516,44 @@ function standCard(view, S) {
   <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: Emerald mark</span></div></div>`;
 }
 
+// Where you're headed: judged by how you played against the enemy in your role, not by wins,
+// so a carried win or a loss you couldn't help doesn't skew it. Account-wide (all roles),
+// because rank is. game.play: 50 = even with your opponent; D.playModel turns it into a win chance.
+const PLAY_LABEL = {gd15: ['gold at 15', v => `${signed(Math.round(v))} gold`], csd15: ['CS at 15', v => `${signed(Math.round(v))} CS`], xpd15: ['XP at 15', v => `${signed(Math.round(v))} XP`],
+ dmg: ['damage', v => `${signed(Math.round(v))} a minute`], deaths: ['deaths', v => `${signed(v, 1)} a game`], kda: ['KDA', v => signed(v, 1)], cs: ['farming', v => `${signed(v, 1)} CS a minute`]};
+const PLAY_SCALE = {gd15: [1000, 1], csd15: [15, .5], xpd15: [800, .5], dmg: [300, 1], deaths: [-3, 1.2], kda: [4, .8], cs: [1.2, .8]};
+const winChance = p => { const m = D.playModel || {a: 0, b: 1}; return 1 / (1 + Math.exp(-(m.a + m.b * (p - 50) / 25))); };
+const playCol = p => p >= 60 ? 'var(--blue)' : p >= 45 ? 'var(--warn)' : 'var(--red)';
+function formCard() {
+ const all = D.games.filter(g => !g.remake && g.play != null), N = 10;
+ if (all.length < 6) return '';
+ const rec = all.slice(0, N), prev = all.slice(N, N + 20);
+ const exp = rec.reduce((a, g) => a + winChance(g.play), 0), wins = rec.filter(g => g.win).length;
+ const er = exp / rec.length, pr = prev.length >= 8 ? prev.reduce((a, g) => a + winChance(g.play), 0) / prev.length : null;
+ const v = er >= .54 ? ['up', 'Climbing', `Your play earns about ${pct(er)} wins, above even, so you should climb.`]
+  : er <= .46 ? ['down', 'Slipping', `Your play earns about ${pct(er)} wins, below even, so expect to drop unless it picks up.`]
+  : ['flat', 'Holding', `Your play earns about ${pct(er)} wins, close to even, so expect to stay around your rank.`];
+ const trend = pr == null ? '' : Math.abs(er - pr) < .03 ? ' Same as your 20 games before.' : ` ${er > pr ? 'Up' : 'Down'} from ${pct(pr)} over your 20 games before.`;
+ const diff = wins - exp, luck = Math.abs(diff) < 1
+  ? ['even', 'Your record matches your play.']
+  : diff > 0 ? ['lucky', `You've won about ${Math.round(diff)} more than your play earned. Teammates carried some, so don't read too much into the record.`]
+  : ['unlucky', `You've won about ${Math.round(-diff)} fewer than your play earned. That's bad luck: keep doing what you're doing.`];
+ const carried = rec.filter(g => g.win && g.play < 40).length, tough = rec.filter(g => !g.win && g.play >= 65).length;
+ // Where you gain and lose the most against your opponent lately.
+ const parts = Object.keys(PLAY_SCALE).map(k => { const xs = rec.map(g => g.vs && g.vs[k]).filter(x => x != null); if (xs.length < 4) return null;
+  const raw = xs.reduce((a, b) => a + b, 0) / xs.length, [sc] = PLAY_SCALE[k]; return {k, raw, z: Math.max(-2, Math.min(2, raw / sc))}; }).filter(Boolean).sort((a, b) => a.z - b.z);
+ const lo = parts[0], hi = parts[parts.length - 1];
+ const line = (x, good) => x ? `<li><i style="background:${good ? 'var(--blue)' : 'var(--red)'}"></i>${good ? 'You win on' : 'You lose ground on'} <b>${PLAY_LABEL[x.k][0]}</b> <span>${PLAY_LABEL[x.k][1](x.raw)} vs your opponent</span></li>` : '';
+ return `<div class="stand form"><div class="sh"><h2>Where you're headed</h2><span>last ${rec.length} games, all roles</span></div>
+  <div class="fv ${v[0]}"><span class="arw" aria-hidden="true">${v[0] === 'up' ? '▲' : v[0] === 'down' ? '▼' : '▶'}</span><div><b>${v[1]}</b><p>${v[2]}${trend}</p></div></div>
+  <div class="fstrip" role="list" aria-label="Your last ${rec.length} games, oldest first">${rec.slice().reverse().map(g => `<a role="listitem" href="#game-${esc(g.id.split('_')[1])}" style="background:${playCol(g.play)}" title="${g.win ? 'Win' : 'Loss'} as ${esc(g.champion)}: play ${g.play}"><b>${g.win ? 'W' : 'L'}</b>${(g.win && g.play < 40) || (!g.win && g.play >= 65) ? '<s></s>' : ''}</a>`).join('')}</div>
+  <div class="fleg"><span>Older</span><span>Newest</span></div>
+  <p class="fkey">You vs your lane opponent: <i style="background:var(--blue)"></i>ahead <i style="background:var(--warn)"></i>even <i style="background:var(--red)"></i>behind · <s></s> result didn't match your play</p>
+  <p class="lh" style="margin:12px 0 4px"><b>${wins}–${rec.length - wins}</b> record · your play earned <b>${exp.toFixed(1)}</b> wins. ${luck[1]}</p>
+  ${carried || tough ? `<p class="cap" style="margin:0 0 8px">${[carried ? `${carried} carried win${carried > 1 ? 's' : ''} (you were outplayed)` : '', tough ? `${tough} tough loss${tough > 1 ? 'es' : ''} (you outplayed your opponent)` : ''].filter(Boolean).join(' · ')}.</p>` : ''}
+  <ul class="fparts">${line(hi, true)}${line(lo, false)}</ul></div>`;
+}
+
 function laneCard(games) {
  const gs = games.filter(g => g.goldDiff15 != null);
  if (gs.length < 5) return '';
@@ -555,7 +608,7 @@ function laneAdvice(gs, groups, gap) {
 function overview() {
  const games = pool(), view = D.views[role];
  if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
- app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${laneCard(games)}</section>`;
+ app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
 }
 
 function goals() {
