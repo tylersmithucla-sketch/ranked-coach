@@ -199,6 +199,9 @@ body.nohero{padding-top:var(--sat)}
 .tst{display:inline-flex;align-items:center;gap:5px;font-weight:600}.tst i{font-style:normal;font-size:11px}
 .twas{color:var(--ink2);white-space:nowrap;text-align:right}
 .twas button{all:unset;cursor:pointer;color:var(--ink2);border-bottom:1px dotted var(--axis)}.twas button[aria-pressed=true]{color:var(--warn);border-bottom-color:transparent}
+.hbt{margin:8px 0 10px;font-size:14px;line-height:1.45}
+.crows.hbr li{grid-template-columns:minmax(0,1fr) 84px 42px}
+.hbdo{margin:10px 0 2px;padding-top:9px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink2)}.hbdo b{display:block;color:var(--ink);font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
 .tfig{height:46px;min-height:46px!important;margin-top:8px}
 .ico{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);display:block;background:var(--bg)}
 .ico.sm{width:32px;height:32px;border-radius:6px}
@@ -716,7 +719,7 @@ function trendStatus(r) {
  if (v === 'improving') return at ? ['good', '▲', 'On target and improving'] : ['good', '▲', 'Closing in'];
  return at ? ['good', '✓', 'On target'] : ['warn', '—', 'Not moving'];
 }
-const TS_COL = {good: 'var(--blue)', bad: 'var(--red)', warn: 'var(--warn)', flat: 'var(--c3)'};
+
 function drawMini(fig, vals, row, k, col) {
  const svg = fig.querySelector('svg');
  const draw = () => {
@@ -740,6 +743,60 @@ function drawMini(fig, vals, row, k, col) {
   svg.innerHTML = h;
  };
  observe(fig, draw);
+}
+
+// Habits: does when and how you queue change your results? Flag a difference only when
+// it's 10+ points with 8+ games on each side; otherwise say there's no pattern.
+const HB_MIN = 8, HB_GAP = .10;
+const TS_COL = {good: 'var(--blue)', bad: 'var(--red)', warn: 'var(--warn)', flat: 'var(--c3)'};
+function habitVerdicts(pt) {
+ const ok = rows => (rows || []).filter(r => r.games >= HB_MIN);
+ const out = [];
+ // 1. Games in a sitting
+ { const rows = pt.session || [], s = ok(rows), first = s.find(r => /1st/.test(r.label)), later = s.filter(r => r !== first);
+   const lw = later.reduce((a, r) => a + r.wr * r.games, 0), ln = later.reduce((a, r) => a + r.games, 0), lr = ln ? lw / ln : null;
+   let v = ['flat', '—', 'No pattern'], t = 'Your results hold up through a session.', todo = 'Play as long as you feel sharp.';
+   if (first && lr != null && first.wr - lr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `Your first game wins ${pct(first.wr)}; later games drop to ${pct(lr)}.`; todo = 'Take a 10-minute break between games, and stop after 2 or 3.'; }
+   else if (first && lr != null && lr - first.wr >= HB_GAP) { v = ['good', '▲', 'Strength']; t = `You get better as you go: ${pct(lr)} after your first game vs ${pct(first.wr)} in it.`; todo = 'Warm up with a normal game or the practice tool before ranked.'; }
+   out.push({q: 'Should you stop after a few games?', rows, v, t, todo}); }
+ // 2. After a loss
+ { const rows = pt.after || [], w = ok(rows).find(r => /win/i.test(r.label)), l = ok(rows).find(r => /loss/i.test(r.label));
+   let v = ['flat', '—', 'No pattern'], t = 'A loss doesn\'t carry into your next game.', todo = 'No need to stop after a loss.';
+   if (w && l && w.wr - l.wr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `After a loss you win ${pct(l.wr)}, against ${pct(w.wr)} after a win.`; todo = 'After a loss, take a break before you queue again.'; }
+   else if (l && l.wr >= .55) { v = ['good', '▲', 'Strength']; t = `You bounce back: ${pct(l.wr)} in the game after a loss.`; todo = 'Keep queueing after a loss if you feel fine.'; }
+   out.push({q: 'Does a loss carry into your next game?', rows, v, t, todo}); }
+ // 3. Game length
+ { const rows = pt.length || [], s = ok(rows);
+   let v = ['flat', '—', 'No pattern'], t = 'You win about as often in short and long games.', todo = 'Nothing to change here.';
+   if (s.length >= 2) { const best = s.slice().sort((a, b) => b.wr - a.wr)[0], worst = s.slice().sort((a, b) => a.wr - b.wr)[0];
+    if (best.wr - worst.wr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `You win ${pct(best.wr)} in games of ${best.label.toLowerCase()} but ${pct(worst.wr)} in games ${/under/i.test(worst.label) ? 'under 25 min' : /longer/i.test(worst.label) ? 'of 32 min or longer' : worst.label.toLowerCase()}.`;
+     todo = /longer/i.test(worst.label) ? 'Late games slip away. When you\'re ahead at 25 minutes, group for Baron and towers instead of farming side lanes.'
+      : /under/i.test(worst.label) ? 'Short games are early stomps against you. Play safer before 15 minutes and ward for the enemy jungler.'
+      : 'Mid-length games are your weak spot. Look at your Last game tab for where these are decided.'; } }
+   out.push({q: 'Do you close out games?', rows, v, t, todo}); }
+ // 4. Map side
+ { const rows = pt.side || [], b = ok(rows).find(r => /blue/i.test(r.label)), r = ok(rows).find(r => /red/i.test(r.label));
+   let v = ['flat', '—', 'No pattern'], t = 'You win about as often on either side.', todo = 'Nothing to change here.';
+   if (b && r && Math.abs(b.wr - r.wr) >= HB_GAP) { const weak = b.wr < r.wr ? 'blue' : 'red', lo = Math.min(b.wr, r.wr), hi = Math.max(b.wr, r.wr);
+    v = ['bad', '!', 'Watch this']; t = `You win ${pct(hi)} on ${weak === 'red' ? 'blue' : 'red'} side but ${pct(lo)} on ${weak} side.`;
+    todo = `You can't pick your side, but on ${weak} side play safer early: ward river sooner, and track the enemy jungler before you trade.`; }
+   out.push({q: 'Does your map side matter?', rows, v, t, todo}); }
+ return out;
+}
+function habitsSection(pt) {
+ const hv = habitVerdicts(pt), n = c => hv.filter(h => h.v[0] === c).length;
+ const bar = r => `<li><span class="cn"><span>${esc(r.label.replace(' (same session)', '').replace(' of a session', ''))}</span><small>${r.games} games${r.games < HB_MIN ? ' · too few to judge' : ''}</small></span>
+  <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${r.games < HB_MIN ? 'var(--axis)' : wrCol(r.wr)}"></i><s></s></span><b style="color:${r.games < HB_MIN ? 'var(--ink2)' : wrCol(r.wr)}">${pct(r.wr)}</b></li>`;
+ return `<section class="band" style="padding-top:0"><h2>Habits</h2>
+  <p class="sub">Whether when and how you queue changes your results${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. A difference counts once it's ${Math.round(HB_GAP * 100)}+ points with ${HB_MIN}+ games on each side.</p>
+  <div class="tsum"><span style="--c:var(--red)"><b>${n('bad')}</b>to watch</span><span style="--c:var(--blue)"><b>${n('good')}</b>strengths</span><span style="--c:var(--c3)"><b>${n('flat')}</b>no pattern</span></div>
+  <ul class="tlist" style="margin-top:12px">${hv.map(h => `<li class="tm hb">
+   <div class="tm1"><b>${esc(h.q)}</b></div>
+   <div class="tm2"><span class="tst" style="color:${TS_COL[h.v[0]]}"><i>${h.v[1]}</i>${h.v[2]}</span></div>
+   <p class="hbt">${h.t}</p>
+   <ul class="crows hbr">${h.rows.map(bar).join('')}</ul>
+   <p class="hbdo"><b>What to do</b>${esc(h.todo)}</p></li>`).join('')}</ul>
+  <p class="cap">Bars are your win rate in each group; the tick marks 50%.</p></section>`;
 }
 
 function trendsView() {
@@ -768,12 +825,7 @@ function trendsView() {
    <p class="cap">Big number: your last ${tr.recentN} games. Lines show your ten-game average over time, with your last ${tr.recentN} games shaded and the goal dashed; the tinted side of the goal is where you want to be. ★ marks the goal you track on Goals; tap another goal to track it. “Improving” and “Slipping” only show when the change is bigger than normal swings.</p></section>`;
  }
  app.innerHTML = top + `
- <section class="band" style="padding-top:0"><h2>Habits</h2><div class="cards">
-  <div class="panel"><h3 style="margin-bottom:12px">Games in a sitting</h3>${wrBars(pt.session)}<p class="cap">Games less than an hour apart count as one sitting.</p></div>
-  <div class="panel"><h3 style="margin-bottom:12px">After a win or a loss</h3>${wrBars(pt.after)}<p class="cap">Only games straight after another game in the same sitting.</p></div>
-  <div class="panel"><h3 style="margin-bottom:12px">Game length</h3>${wrBars(pt.length)}</div>
-  <div class="panel"><h3 style="margin-bottom:12px">Map side</h3>${wrBars(pt.side)}</div>
- </div><p class="cap">The dashed line is 50%. Small groups swing a lot: treat them as hints.</p></section>`;
+ ${habitsSection(pt)}`;
  app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { try { localStorage.setItem('coach-goal-' + role, b.dataset.goal); } catch (e) {} const y = scrollY; route(); scrollTo(0, y); });
  charts.forEach((r, i) => drawMini($('#tm' + i), chrono.map(g => val(g, r.key)), r, tr.recentN, TS_COL[r.st[0]]));
 }
