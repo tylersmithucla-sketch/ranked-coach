@@ -37,7 +37,7 @@ h3{font-size:20px;font-weight:600}
 a{color:var(--blue)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .hero{position:relative;background:var(--bg) center 18%/cover no-repeat;border-bottom:1px solid var(--line)}
-.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060a1466 0%,transparent 28%,transparent 72%,var(--bg) 100%)}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 64%,var(--bg) 100%)}
 .hero .wrap{position:relative;min-height:clamp(150px,17vw,210px);display:flex;flex-direction:column;justify-content:space-between;padding-block:calc(10px + var(--sat)) 12px}
 .hero .bar{display:flex;align-items:center;gap:8px}
 .hero .gearrow{display:flex;justify-content:flex-end}
@@ -188,6 +188,32 @@ body.nohero{padding-top:var(--sat)}
 .bars .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
 .bars .v b{color:var(--ink);font-weight:500}
 @media(max-width:520px){.bars li{grid-template-columns:minmax(0,1fr) 7em}.bars .tr{grid-column:1/-1;grid-row:2}}
+.tsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0 4px;max-width:560px}
+.tsum span{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column}
+.tsum b{font:700 24px Saira,sans-serif;color:var(--ink);line-height:1.2}
+.tgh{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--ink2);margin:22px 0 8px;font-family:Inter,sans-serif;font-weight:600}
+.tlist{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px}
+.tm{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px 10px;font-variant-numeric:tabular-nums}
+.tm1{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.tm1 b{font-size:15px;font-weight:600}
+.tnow{font:700 24px Saira,sans-serif;line-height:1}
+.tm2{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:4px;font-size:13px}
+.tst{display:inline-flex;align-items:center;gap:5px;font-weight:600}.tst i{font-style:normal;font-size:11px}
+.twas{color:var(--ink2);white-space:nowrap;text-align:right}
+.twas button{all:unset;cursor:pointer;color:var(--ink2);border-bottom:1px dotted var(--axis)}.twas button[aria-pressed=true]{color:var(--warn);border-bottom-color:transparent}
+.tfig{height:46px;min-height:46px!important;margin-top:8px}
+.ico{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);display:block;background:var(--bg)}
+.ico.sm{width:32px;height:32px;border-radius:6px}
+.noico{display:grid;place-items:center;font-size:12px;font-weight:700;color:var(--ink2)}
+.gl{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px 16px;margin-top:10px}
+.gslots{list-style:none;margin:0;padding:0;display:flex;align-items:flex-start;gap:6px}
+.gslots li{display:flex;flex-direction:column;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.gslots small{font-size:11px;color:var(--ink2);margin-top:3px}.gslots b{font-size:14px}
+.gslots .ar{color:var(--ink2);font-size:18px;padding-top:10px;gap:0}.gslots .sp{width:8px}
+.gswap{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.gswap li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-variant-numeric:tabular-nums}
+.gw{font-size:14px;color:var(--ink2)}.gs{display:flex;align-items:center;gap:6px}.gs b{font-size:14px}.gs i{color:var(--ink2);font-style:normal}
+.gd{font-size:13px;font-weight:600;color:var(--blue)}
+@media(max-width:420px){.ico{width:38px;height:38px}.gslots{gap:4px}.gslots .ar{padding-top:8px;font-size:15px}}
 .sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px}
 .sm .fig{min-height:150px}
 .sm h3{font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
@@ -268,7 +294,7 @@ table.tight td:first-child{white-space:normal}table.tight th,table.tight td{padd
 .rec b{font-weight:600}.rec p{margin:3px 0 0;font-size:14px;color:var(--ink2)}
 .cmp{display:flex;align-items:flex-end;gap:6px 18px;margin-top:10px;flex-wrap:wrap}.cmp em{flex-basis:100%}.cmp span{display:grid}.cmp small{font-size:11px;color:var(--ink2)}.cmp span b{font:700 22px/1.1 Saira,sans-serif}.cmp em{font-style:normal;font-size:12px;color:var(--ink2)}
 .stand .legend{margin-top:14px;font-size:12px}
-@media(max-width:760px){.hero{background-position:center calc(var(--sat) + 14px - 10.9vw)}.stand{padding:14px}.meters{grid-template-columns:1fr 1fr;gap:12px 16px}.three{gap:8px}.three b{font-size:22px}}
+@media(max-width:760px){.hero{background-size:100% auto;background-position:center var(--sat)}.hero .wrap{min-height:calc(var(--sat) + 50vw)}.stand{padding:14px}.meters{grid-template-columns:1fr 1fr;gap:12px 16px}.three{gap:8px}.three b{font-size:22px}}
 @media(max-width:700px){ .list .more{padding-left:14px}}
 @media(max-width:600px){table{font-size:13px}td,th{padding:7px 5px}}
 .gcol button{font:inherit;font-size:13px;border:1px solid var(--line);background:none;color:var(--ink2);border-radius:6px;padding:4px 9px;min-height:32px;cursor:pointer;white-space:nowrap}
@@ -667,25 +693,68 @@ function drawSpark(fig, vals, row, k) {
  observe(fig, draw);
 }
 
+// Where each measure stands against its goal, and which way it's moving.
+const TREND_GROUPS = [['Results', ['win']], ['Laning', ['cs10', 'goldDiff15', 'deaths14']], ['Fighting', ['d', 'kp']],
+ ['Vision', ['vispm', 'ctrlBuys']], ['Map and economy', ['objPresence', 'firstItem', 'bankMin', 'lowBacks']]];
+function trendStatus(r) {
+ const at = r.goal == null ? null : r.up ? r.recent >= r.goal : r.recent <= r.goal, v = r.verdict;
+ if (at == null) return v === 'improving' ? ['good', '▲', 'Improving'] : v === 'slipping' ? ['bad', '▼', 'Slipping'] : ['flat', '—', 'Steady'];
+ if (v === 'slipping') return at ? ['warn', '▼', 'Slipping, still on target'] : ['bad', '▼', 'Slipping'];
+ if (v === 'improving') return at ? ['good', '▲', 'On target and improving'] : ['good', '▲', 'Closing in'];
+ return at ? ['good', '✓', 'On target'] : ['warn', '—', 'Not moving'];
+}
+const TS_COL = {good: 'var(--blue)', bad: 'var(--red)', warn: 'var(--warn)', flat: 'var(--c3)'};
+function drawMini(fig, vals, row, k, col) {
+ const svg = fig.querySelector('svg');
+ const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const pts = vals.map((v, i) => ({i, v})).filter(p => p.v != null);
+  const roll = pts.map((p, j) => { const w = pts.slice(Math.max(0, j - 9), j + 1); return {i: p.i, n: w.length, v: w.reduce((a, b) => a + b.v, 0) / w.length}; }).filter(p => p.n >= 5);
+  if (roll.length < 2) { svg.innerHTML = ''; return; }
+  let lo = Math.min(...roll.map(p => p.v), row.goal ?? Infinity), hi = Math.max(...roll.map(p => p.v), row.goal ?? -Infinity);
+  const pad = (hi - lo) * .2 || Math.abs(hi) * .1 || 1; lo -= pad; hi += pad;
+  const T = 4, B = 4, x = i => 2 + (W - 8) * i / Math.max(1, vals.length - 1), y = v => T + (H - T - B) * (1 - (v - lo) / (hi - lo || 1));
+  const split = x(vals.length - k);
+  let h = `<rect x="${split}" y="0" width="${W - split}" height="${H}" fill="#ffffff07"/>`;
+  if (row.goal != null) {
+   const gy = y(row.goal);
+   h += row.up ? `<rect x="0" y="0" width="${W}" height="${Math.max(0, gy)}" fill="var(--blue)" fill-opacity=".07"/>` : `<rect x="0" y="${gy}" width="${W}" height="${Math.max(0, H - gy)}" fill="var(--blue)" fill-opacity=".07"/>`;
+   h += `<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="var(--c3)" stroke-opacity=".6" stroke-dasharray="3 3"/>`;
+  }
+  h += `<path d="${roll.map((p, j) => `${j ? 'L' : 'M'}${x(p.i).toFixed(1)} ${y(p.v).toFixed(1)}`).join('')}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const last = roll[roll.length - 1];
+  h += `<circle cx="${x(last.i)}" cy="${y(last.v)}" r="3.5" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`;
+  svg.innerHTML = h;
+ };
+ observe(fig, draw);
+}
+
 function trendsView() {
  const games = pool(), view = D.views[role];
  const tr = view && view.trends;
  if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
- const imp = tr ? tr.rows.filter(r => r.verdict === 'improving') : [], slip = tr ? tr.rows.filter(r => r.verdict === 'slipping') : [];
- const title = !tr ? 'Trends need at least 16 games' : imp.length ? `Improving in ${imp.length} area${imp.length > 1 ? 's' : ''}${slip.length ? `, slipping in ${slip.length}` : ''}` : slip.length ? `Slipping in ${slip.length} area${slip.length > 1 ? 's' : ''}` : 'Holding steady';
  const pt = view.patterns, chrono = games.slice().reverse();
  const val = (g, key) => key === 'win' ? (g.win ? 1 : 0) : g[key] ?? null;
- app.innerHTML = `<section class="band">
-  <h1>${esc(title)}</h1>
-  <p class="sub">${tr ? `Your last ${tr.recentN} games against the ${tr.earlierN} before them. “Improving” and “Slipping” only show when the change is bigger than normal swings.` : 'Play more games in this role to compare recent and earlier games.'}</p>
-  ${tr ? `<div class="plan" style="grid-template-columns:minmax(0,1fr);max-width:560px">${goalCard(view, games)}</div>
-  <div class="scroll" style="margin-top:22px"><table class="stack trt"><thead><tr><th>Measure</th><th class="n">Earlier ${tr.earlierN}</th><th class="n">Last ${tr.recentN}</th><th>Change</th><th>Goal</th></tr></thead><tbody>
-  ${tr.rows.map(r => `<tr><td class="full"><b>${esc(r.label)}</b></td><td class="n">${FMT[r.fmt](r.earlier)}</td><td class="n"><b>${FMT[r.fmt](r.recent)}</b></td><td><span class="verdict">${ICON[{improving: 'up', slipping: 'down', steady: 'steady'}[r.verdict]]}${LABEL[{improving: 'up', slipping: 'down', steady: 'steady'}[r.verdict]]}</span></td>
-   <td class="gcol">${r.goal != null ? `<button data-goal="${esc(r.key)}" aria-pressed="${r.key === goalKey(view)}">${r.up ? '≥' : '≤'} ${FMT[r.fmt](r.goal)}${r.key === goalKey(view) ? '<span class="yg"> · your goal</span>' : ''}</button>` : ''}</td></tr>`).join('')}</tbody></table></div>
-  <p class="cap">Tap a goal to make it the one you track on the Overview.</p>` : ''}
- </section>
- ${tr ? `<section class="band" style="padding-top:0"><h2>Ten-game averages, oldest to newest</h2><div class="sm">${tr.rows.map((r, i) => `<div><h3>${esc(r.label)}<span>${FMT[r.fmt](r.recent)} lately</span></h3><div class="fig" id="sm${i}"><svg role="img" aria-label="${esc(r.label)} over time"></svg></div></div>`).join('')}</div>
-  <p class="cap">Each line is the average of the ten games up to that point (starting once five games are in). The thin line is the goal. Teal is improving, red is slipping, blue-grey is steady. The vertical line marks where your last ${tr.recentN} games start.</p></section>` : ''}
+ let top = `<section class="band first"><h1>Trends</h1><p class="sub">Play more games in this role to compare recent and earlier games (16 needed).</p></section>`;
+ const charts = [];
+ if (tr) {
+  const rows = tr.rows.map(r => ({...r, st: trendStatus(r)})), gk = goalKey(view);
+  const n = c => rows.filter(r => r.st[0] === c).length;
+  const used = new Set(), groups = TREND_GROUPS.map(([g, keys]) => [g, keys.map(k => rows.find(r => r.key === k)).filter(Boolean)]);
+  groups.forEach(([, rs]) => rs.forEach(r => used.add(r.key)));
+  const rest = rows.filter(r => !used.has(r.key)); if (rest.length) groups.push(['Other', rest]);
+  const card = r => { const i = charts.length; charts.push(r); const col = TS_COL[r.st[0]];
+   return `<li class="tm">
+    <div class="tm1"><b>${esc(r.label)}</b><span class="tnow">${FMT[r.fmt](r.recent)}</span></div>
+    <div class="tm2"><span class="tst" style="color:${col}"><i>${r.st[1]}</i>${r.st[2]}</span><span class="twas">was ${FMT[r.fmt](r.earlier)}${r.goal != null ? ` · <button data-goal="${esc(r.key)}" aria-pressed="${r.key === gk}">goal ${r.up ? '≥' : '≤'} ${FMT[r.fmt](r.goal)}${r.key === gk ? ' ★' : ''}</button>` : ''}</span></div>
+    <div class="fig tfig" id="tm${i}"><svg role="img" aria-label="${esc(r.label)}: ten-game average over time"></svg></div></li>`; };
+  top = `<section class="band first"><h1>Trends</h1>
+   <p class="sub">Your last ${tr.recentN} games against the ${tr.earlierN} before them${role === 'ALL' ? '' : ', as ' + esc(roleName(role))}.</p>
+   <div class="tsum"><span style="--c:var(--blue)"><b>${n('good')}</b>on track</span><span style="--c:var(--warn)"><b>${n('warn')}</b>stalled</span><span style="--c:var(--red)"><b>${n('bad')}</b>slipping</span></div>
+   ${groups.filter(([, rs]) => rs.length).map(([g, rs]) => `<h2 class="tgh">${esc(g)}</h2><ul class="tlist">${rs.map(card).join('')}</ul>`).join('')}
+   <p class="cap">Big number: your last ${tr.recentN} games. Lines show your ten-game average over time, with your last ${tr.recentN} games shaded and the goal dashed; the tinted side of the goal is where you want to be. ★ marks the goal you track on Goals; tap another goal to track it. “Improving” and “Slipping” only show when the change is bigger than normal swings.</p></section>`;
+ }
+ app.innerHTML = top + `
  <section class="band" style="padding-top:0"><h2>Habits</h2><div class="cards">
   <div class="panel"><h3 style="margin-bottom:12px">Games in a sitting</h3>${wrBars(pt.session)}<p class="cap">Games less than an hour apart count as one sitting.</p></div>
   <div class="panel"><h3 style="margin-bottom:12px">After a win or a loss</h3>${wrBars(pt.after)}<p class="cap">Only games straight after another game in the same sitting.</p></div>
@@ -693,7 +762,7 @@ function trendsView() {
   <div class="panel"><h3 style="margin-bottom:12px">Map side</h3>${wrBars(pt.side)}</div>
  </div><p class="cap">The dashed line is 50%. Small groups swing a lot: treat them as hints.</p></section>`;
  app.querySelectorAll('[data-goal]').forEach(b => b.onclick = () => { try { localStorage.setItem('coach-goal-' + role, b.dataset.goal); } catch (e) {} const y = scrollY; route(); scrollTo(0, y); });
- if (tr) tr.rows.forEach((r, i) => drawSpark($('#sm' + i), chrono.map(g => val(g, r.key)), r, tr.recentN));
+ charts.forEach((r, i) => drawMini($('#tm' + i), chrono.map(g => val(g, r.key)), r, tr.recentN, TS_COL[r.st[0]]));
 }
 
 /* ---------- Builds: items and runes for one champion, with recommendations ---------- */
@@ -718,7 +787,24 @@ function choiceRec(rows, what, name, min) {
  if (best.k === most.k) return best.wr >= .5 ? {kind: 'keep', score: 0, title: `${name(best.k)} as your ${what}`, text: `It's your most used and your best: ${pct(best.wr)} in ${best.n} games.`} : null;
  const gain = best.wr - most.wr;
  if (gain < .1) return null;
- return {kind: 'work', score: gain, title: `${name(best.k)} as your ${what}`, text: `You win ${pct(best.wr)} with it (${best.n} games) against ${pct(most.wr)} with ${esc(name(most.k))}, which you pick more (${most.n} games).`};
+ return {kind: 'work', score: gain, swap: {what, from: most, to: best}, title: `${name(best.k)} as your ${what}`, text: `You win ${pct(best.wr)} with it (${best.n} games) against ${pct(most.wr)} with ${esc(name(most.k))}, which you pick more (${most.n} games).`};
+}
+
+// Icons are built into data.json (D.icons.i items, D.icons.r runes) so they work everywhere.
+const ico = (kind, id, name, cls = '') => { const src = D.icons && D.icons[kind] && D.icons[kind][id];
+ return src ? `<img class="ico ${cls}" src="${src}" alt="${esc(name)}" title="${esc(name)}">` : `<span class="ico noico ${cls}" title="${esc(name)}">${esc(name.split(/\s+/).map(w => w[0]).join('').slice(0, 2))}</span>`; };
+function glance(gs, first, second, third, boots, key, sec, recs) {
+ const slot = (lbl, rows, kind, name) => rows[0] ? `<li>${ico(kind, rows[0].k, name(rows[0].k))}<small>${lbl}</small><b style="color:${wrCol(rows[0].wr)}">${pct(rows[0].wr)}</b></li>` : '';
+ const items = [slot('1st', first, 'i', itemName), slot('2nd', second, 'i', itemName), slot('3rd', third, 'i', itemName)].filter(Boolean);
+ const swaps = recs.filter(r => r.swap).sort((a, b) => b.score - a.score).slice(0, 2);
+ const sk = w => /keystone|tree/.test(w) ? 'r' : 'i', nm = w => sk(w) === 'r' ? runeName : itemName;
+ const all = gs.length, wins = gs.filter(g => g.win).length;
+ return `<div class="stand glance" style="margin-top:16px"><div class="sh"><h2>At a glance</h2><span>${wins}–${all - wins} on ${esc(buildChamp)} · ${pct(wins / all)}</span></div>
+  <div class="gl"><div><h3 class="kh">Usual items</h3><ul class="gslots">${items.join('<li class="ar">›</li>')}${boots[0] ? `<li class="sp"></li>${slot('Boots', boots, 'i', itemName)}` : ''}</ul></div>
+   <div><h3 class="kh">Usual runes</h3><ul class="gslots">${slot('Keystone', key, 'r', runeName)}${slot('Second', sec, 'r', runeName)}</ul></div></div>
+  ${swaps.length ? `<h3 class="kh" style="margin-top:14px">Swaps to try</h3><ul class="gswap">${swaps.map(r => { const {what, from, to} = r.swap, k = sk(what), n = nm(what);
+   return `<li><span class="gw">${esc(what[0].toUpperCase() + what.slice(1))}</span><span class="gs">${ico(k, from.k, n(from.k), 'sm')}<b style="color:${wrCol(from.wr)}">${pct(from.wr)}</b><i>→</i>${ico(k, to.k, n(to.k), 'sm')}<b style="color:${wrCol(to.wr)}">${pct(to.wr)}</b></span><span class="gd">+${Math.round((to.wr - from.wr) * 100)} pts</span></li>`; }).join('')}</ul>` : ''}
+  <p class="cap" style="margin:10px 0 0">Win rate with each pick on ${esc(buildChamp)}.</p></div>`;
 }
 
 function builds() {
@@ -742,10 +828,12 @@ function builds() {
  if (phys.length >= 3) { const r = phys.filter(g => g.armorItem).length / phys.length; if (r < .4) recs.push({kind: 'work', score: .1, title: 'armor against heavy physical teams', text: `In ${phys.length} games where the enemy did 60%+ physical damage you bought armor in ${pct(r)} (Zhonya's Hourglass or Seeker's Armguard on mages).`}); }
  const work = recs.filter(r => r.kind === 'work').sort((a, b) => b.score - a.score).slice(0, 3), keep = recs.filter(r => r.kind === 'keep').slice(0, 2);
  const pg = page[0] && page[0].k.split(',').map(Number);
+ const third = tally(gs, g => g.build[2] ? g.build[2].id : null);
  app.innerHTML = `<section class="band first"><h1>${esc(buildChamp)} builds</h1>
   <p class="sub">${gs.length} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. Win rates on a few games swing a lot, so treat small samples as hints.</p>
   ${champs.length > 1 ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
-  <div class="stand" style="margin-top:16px"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
+  ${glance(gs, first, second, third, boots, key, sec, recs)}
+  <div class="stand"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
   <div class="stand"><div class="sh"><h2>Items</h2>${fiAvg != null ? `<span>first item at ${mmss(fiAvg)}${fiT ? ` · mark ${fiT}:00` : ''}</span>` : ''}</div>
    ${core.length ? `<h3 class="kh">Your usual first three</h3><ul class="opts core">${core.slice(0, 3).map(r => `<li><span class="on">${r.k.split(',').map(i => esc(itemName(+i))).join(' <i>→</i> ')}</span><span class="og">${r.n} game${r.n > 1 ? 's' : ''}</span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`).join('')}</ul>` : ''}
    <div class="tri"><div><h3 class="kh">First item</h3>${optRows(first, itemName)}</div><div><h3 class="kh">Second item</h3>${optRows(second, itemName)}</div><div><h3 class="kh">Boots</h3>${optRows(boots, itemName)}</div></div></div>
@@ -1051,8 +1139,7 @@ $('#disconnect').onclick = () => { localStorage.removeItem(GH_KEY); localStorage
 // Status-bar strip: covers text scrolling under the clock in the home-screen app.
 // On Summary it stays clear until the banner has scrolled away.
 function sbarUpdate() {
- const h = $('#hero'), on = h.hidden || h.getBoundingClientRect().bottom <= parseFloat(getComputedStyle($('#sbar')).height);
- $('#sbar').classList.toggle('on', on);
+ $('#sbar').classList.add('on');
 }
 addEventListener('scroll', sbarUpdate, {passive: true});
 if ('serviceWorker' in navigator && location.hostname.endsWith('github.io')) navigator.serviceWorker.register('sw.js').catch(() => {});
