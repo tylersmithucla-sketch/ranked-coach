@@ -50,6 +50,7 @@ a{color:var(--blue)}
 .rolesel select:focus-visible{outline:2px solid var(--c3);outline-offset:2px}
 .rolesel option{background:var(--panel);color:var(--ink)}
 .rolesel svg{position:absolute;right:10px;width:12px;height:12px;color:var(--ink2);pointer-events:none}
+.champsel{margin-left:auto}.champsel select{max-width:46vw;text-overflow:ellipsis}
 .champ{margin:0 0 0 auto;white-space:nowrap;font-size:13px;color:var(--ink2);background:#060a14b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .champ b{color:var(--ink);font-weight:600}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(calc(env(safe-area-inset-bottom) - 16px),10px)}
@@ -203,6 +204,12 @@ body.nohero{padding-top:var(--sat)}
 .hbt{margin:8px 0 10px;font-size:14px;line-height:1.45}
 .crows.hbr li{grid-template-columns:minmax(0,1fr) 84px 42px}
 .hbdo{margin:10px 0 2px;padding-top:9px;border-top:1px solid var(--line);font-size:14px;line-height:1.45;color:var(--ink2)}.hbdo b{display:block;color:var(--ink);font-size:12px;letter-spacing:.05em;text-transform:uppercase;margin-bottom:2px}
+.carry .marks{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 12px}
+.carry .marks span{display:flex;flex-direction:column;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-variant-numeric:tabular-nums}
+.carry .marks small{font-size:11px;color:var(--ink2)}.carry .marks b{font:700 18px Saira,sans-serif}
+.carryhd{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--warn);border-radius:12px;padding:12px 14px;margin:12px 0 4px}
+.carryhd svg{flex:none;width:20px;height:20px;color:var(--warn);margin-top:2px}.carryhd p{margin:3px 0 0;color:var(--ink2);font-size:14px;line-height:1.45}
+.fhab{margin:4px 0 0;padding-left:18px;display:grid;gap:6px;font-size:14px;line-height:1.45}.fhab li::marker{color:var(--red)}
 .tfig{height:46px;min-height:46px!important;margin-top:8px}
 .ico{width:44px;height:44px;border-radius:8px;border:1px solid var(--line);display:block;background:var(--bg)}
 .ico.sm{width:32px;height:32px;border-radius:6px}
@@ -355,7 +362,7 @@ main.wrap{padding-top:4px}
  <div class="bar">
   <span class="pill" id="rank" hidden></span>
   <label class="rolesel"><span class="vh">Role</span><select id="role"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
-  <p class="champ" id="champ" hidden></p>
+  <label class="rolesel champsel"><span class="vh">Champion</span><select id="champsel"></select><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></label>
  </div>
  <div class="settings" id="settings" hidden>
   <h2>Settings</h2>
@@ -427,7 +434,7 @@ const FMT = {pct: v => pct(v), '1': v => (+v).toFixed(1), '2': v => (+v).toFixed
 const wrBars = rows => `<ul class="bars">${rows.map(r => `<li><span>${esc(r.label)}</span><span class="tr"><i style="width:${Math.round(r.wr * 100)}%"></i></span><span class="v"><b>${pct(r.wr)}</b> · ${r.games} games</span></li>`).join('')}</ul>`;
 const itemName = id => (D.items[id] || {}).name || `Item ${id}`;
 
-let D = null, role = 'ALL', metric = 'gold', catF = 'All', observers = [];
+let D = null, champ = 'ALL', role = 'ALL', metric = 'gold', catF = 'All', observers = [];
 
 function showTip(html, ev) {
  tip.innerHTML = html; tip.hidden = false;
@@ -440,7 +447,16 @@ function showTip(html, ev) {
 const hideTip = () => tip.hidden = true;
 function observe(el, draw) { const ro = new ResizeObserver(() => draw()); ro.observe(el); observers.push(ro); }
 const roleName = r => r === 'ALL' ? 'All roles' : (D.roleNames[r] || r);
-const pool = () => D.games.filter(g => !g.remake && (role === 'ALL' || g.role === role));
+const pool = () => D.games.filter(g => !g.remake && (role === 'ALL' || g.role === role) && (champ === 'ALL' || g.champion === champ));
+// The view for the current role and champion; fewer than THIN games is "new territory", where
+// tabs show what carries over from your main role instead.
+const THIN = 10, ROLES = ['TOP', 'JUNGLE', 'MIDDLE', 'BOTTOM', 'UTILITY'];
+const curView = () => D.views[champ === 'ALL' ? role : role + '|' + champ] || null;
+const tRole = () => role === 'ALL' ? D.mainRole : role;
+const baseView = () => D.views[D.mainRole] || D.views.ALL;
+const isThin = () => pool().length < THIN || !curView();
+const champName = c => (D.champInfo[c] || {}).name || c;
+const setupName = () => `${champ === 'ALL' ? '' : esc(champName(champ)) + (role === 'ALL' ? '' : ' as ')}${role === 'ALL' ? (champ === 'ALL' ? 'all roles' : '') : esc(roleName(role))}`;
 // Put your base bottom-left in every game: red-side positions are mirrored.
 const norm = (p, side) => side === 'red' ? {x: MAP - p.x, y: MAP - p.y} : {x: p.x, y: p.y};
 
@@ -531,8 +547,17 @@ function drawLane(fig, g) {
 
 /* ---------- Views ---------- */
 function roleOptions() {
- const roles = ['ALL', ...Object.entries(D.roleCounts).sort((a, b) => b[1] - a[1]).map(([r]) => r)];
- return roles.map(r => `<option value="${r}"${r === role ? ' selected' : ''}>${esc(roleName(r))} · ${r === 'ALL' ? D.games.filter(g => !g.remake).length : D.roleCounts[r]}</option>`).join('');
+ const cnt = r => r === 'ALL' ? D.games.filter(g => !g.remake).length : D.roleCounts[r] || 0;
+ const roles = ['ALL', ...ROLES.slice().sort((a, b) => cnt(b) - cnt(a))];
+ return roles.map(r => `<option value="${r}"${r === role ? ' selected' : ''}>${esc(roleName(r))} · ${cnt(r)}</option>`).join('');
+}
+function champOptions() {
+ const inRole = D.games.filter(g => !g.remake && (role === 'ALL' || g.role === role));
+ const played = champsIn(inRole), seen = new Set(played.map(([c]) => c));
+ const others = Object.keys(D.champInfo).filter(c => !seen.has(c)).sort((a, b) => champName(a).localeCompare(champName(b)));
+ const opt = (v, t) => `<option value="${esc(v)}"${v === champ ? ' selected' : ''}>${t}</option>`;
+ return opt('ALL', `All champions · ${inRole.length}`) + `<optgroup label="Played${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}">${played.map(([c, n]) => opt(c, `${esc(champName(c))} · ${n}`)).join('')}</optgroup>`
+  + `<optgroup label="Other champions">${others.map(c => opt(c, esc(champName(c)))).join('')}</optgroup>`;
 }
 function tile(label, value, note) { return `<div class="tile"><div class="l">${label}</div><div class="v">${value}</div><div class="t">${note || '&nbsp;'}</div></div>`; }
 
@@ -554,7 +579,7 @@ function standStats(view) {
 }
 function standCard(view, S) {
  const s = view.summary;
- return `<div class="stand"><div class="sh"><h2>Where you're at</h2><span>last ${s.games} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}</span></div>
+ return `<div class="stand"><div class="sh"><h2>Where you're at</h2><span>last ${s.games} games${champ === 'ALL' ? '' : ' on ' + esc(champName(champ))}${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}</span></div>
   <ul class="meters">${S.map(x => `<li><span class="ml">${esc(x.l)}${x.goal ? '<em>Goal</em>' : ''}</span><span class="mv"><b style="color:${x.col}">${x.f(x.v)}</b> / ${x.down ? '≤ ' : ''}${x.f(x.t)}</span>
    <span class="mbar"><i style="width:${(Math.min(x.score, 1.5) / 1.5 * 100).toFixed(1)}%;background:${x.col}"></i><s></s></span></li>`).join('')}</ul>
   <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: Emerald mark</span></div></div>`;
@@ -619,7 +644,7 @@ function laneCard(games) {
 
 // Turn the lane split into advice: is the lane worth more work, and if not, where do leads slip?
 function laneAdvice(gs, groups, gap) {
- const [up, , dn] = groups, out = [], t = D.targets[role === 'ALL' ? D.mainRole : role] || {}, s = D.views[role].summary;
+ const [up, , dn] = groups, out = [], t = D.targets[role === 'ALL' ? D.mainRole : role] || {}, s = curView().summary;
  if (gap == null) return out;
  if (gap < .15) out.push({kind: 'keep', title: 'your laning', text: `Don't change it. Your effort pays off more after 15 minutes.`});
  else if (up.share >= .4) out.push({kind: 'keep', title: 'winning lane', text: `You're ahead at 15 in ${pct(up.share)} of games and win ${pct(up.wr)} of those.`});
@@ -649,15 +674,90 @@ function laneAdvice(gs, groups, gap) {
   cmp: [['Leads won', c.w.toFixed(1), 'var(--blue)'], ['Leads lost', c.l.toFixed(1), 'var(--red)']]});
  return out;
 }
+/* ---------- New territory: a role or champion with few games ---------- */
+// Measures and notes that don't depend on role or champion, so your main-role games still say something.
+const CARRY = ['d', 'deaths14', 'ctrlBuys', 'objPresence', 'bankMin', 'lowBacks'];
+const CARRY_NOTES = ['deaths', 'lowbacks', 'throws', 'backobj', 'deathbacks', 'presence', 'side', 'trend-ctrlBuys', 'trend-objPresence'];
+const ROLE_TIPS = {
+ TOP: 'Top is an island. Freeze the wave near your tower when behind, track the enemy jungler, and use Teleport to join fights at Dragon and Herald.',
+ JUNGLE: 'Plan your first clear toward the lane you can gank, track the enemy jungler, and be at every Dragon and Herald a minute early.',
+ MIDDLE: 'Shove your wave before you roam, and move with your jungler to river fights.',
+ BOTTOM: 'An ADC wins by farm: last-hit first, trade when your support goes in, and stay behind your frontline in fights. Group mid once laning ends.',
+ UTILITY: 'Ward river and tri-bush, peel for your ADC in fights, and roam mid when bot is shoved. Finish your support item quest early.',
+};
+const CLASS_TIPS = {
+ Marksman: 'Your damage is constant: hit the closest safe target and never walk ahead of your frontline.',
+ Mage: 'Land your main spell before you commit; step back while it\'s on cooldown.',
+ Assassin: 'Look for isolated targets and flank from fog instead of starting fights head-on.',
+ Fighter: 'Win long trades: fight when your cooldowns are up and theirs are down.',
+ Tank: 'Engage when your team is close, and peel for your carries.',
+ Support: 'Ward ahead of your team and protect your carries in fights.',
+};
+const CARRY_TIP = {
+ d: 'When enemy laners go missing, back off to a warded area. That works in any role.',
+ deaths14: 'Early deaths cost the most. Respect the enemy jungler before 14 minutes.',
+ ctrlBuys: 'Buy a control ward every back.',
+ objPresence: 'Be near Dragon and Baron a minute before they spawn.',
+ bankMin: 'Spend your gold: back when you have enough for your next item part.',
+ lowBacks: 'Avoid backing with little gold unless you have to.',
+};
+function setupCard(games) {
+ const n = games.length, w = games.filter(g => g.win).length, T = D.targets[tRole()] || {}, tag = champ !== 'ALL' && tagOf(champ);
+ const marks = [T.cspm ? ['CS / min', T.cspm.toFixed(1)] : null, ['Vision / min', (+T.vis).toFixed(2)], ['Deaths', '≤ ' + (+T.deaths).toFixed(1)], ['Kill part.', pct(T.kp)]].filter(Boolean);
+ return `<div class="stand carry"><div class="sh"><h2>New territory</h2><span>${n ? `${w}–${n - w} so far` : 'no games yet'}</span></div>
+  <p class="lh"><b>${n ? `${n} game${n > 1 ? 's' : ''}` : 'No games'}${setupName() ? ' on ' + setupName() : ''}.</b> Until you have ${THIN}, these pages show what carries over from your ${esc(roleName(D.mainRole))} games.</p>
+  <h3 class="kh">Emerald marks${role === 'ALL' ? '' : ' for ' + esc(roleName(role))}</h3>
+  <div class="marks">${marks.map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join('')}</div>
+  ${role !== 'ALL' && ROLE_TIPS[role] ? `<div class="rec work">${ICON.target}<div><b>Playing ${esc(roleName(role))}</b><p>${esc(ROLE_TIPS[role])}</p></div></div>` : ''}
+  ${tag && CLASS_TIPS[tag] ? `<div class="rec work">${ICON.target}<div><b>Playing ${esc(champName(champ))} (${esc(tag.toLowerCase())})</b><p>${esc(CLASS_TIPS[tag])}</p></div></div>` : ''}</div>`;
+}
+function carryCard() {
+ const b = baseView().summary, T = D.targets[tRole()] || {}, notes = baseView().notes;
+ const rows = [['d', 'Deaths per game', b.deaths, T.deaths, false, v => v.toFixed(1)], ['deaths14', 'Deaths before 14 min', b.deaths14, 1.5, false, v => v.toFixed(1)],
+  ['ctrlBuys', 'Control wards bought', b.ctrlBuys, T.ctrl, true, v => v.toFixed(1)], ['objPresence', 'Near Dragon/Baron takes', b.objPresence, .5, true, pct],
+  ['lowBacks', 'Low-value backs', b.lowBacks, 1, false, v => v.toFixed(1)], ['bankMin', 'Minutes on 1,500+ gold', b.bankMin, 1.5, false, v => v.toFixed(1)]].filter(r => r[2] != null && r[3]);
+ const st = (v, t, up) => { const r = up ? v / t : t / Math.max(v, .01); return r >= 1 ? ['good', '✓', 'Carry this over'] : r >= .85 ? ['warn', '—', 'Close'] : ['bad', '!', 'Fix this first']; };
+ const habits = habitVerdicts(D.views.ALL.patterns).filter(h => h.v[0] === 'bad');
+ return `<div class="stand"><div class="sh"><h2>What carries over</h2><span>from your ${esc(roleName(D.mainRole))} games</span></div>
+  <ul class="tlist" style="margin-top:10px">${rows.map(([k, l, v, t, up, f]) => { const s = st(v, t, up);
+   return `<li class="tm"><div class="tm1"><b>${l}</b><span class="tnow">${f(v)}</span></div>
+    <div class="tm2"><span class="tst" style="color:${TS_COL[s[0]]}"><i>${s[1]}</i>${s[2]}</span><span class="twas">mark ${up ? '≥' : '≤'} ${f(t)}</span></div>
+    ${s[0] !== 'good' ? `<p class="hbt" style="margin-bottom:0">${esc(CARRY_TIP[k])}</p>` : ''}</li>`; }).join('')}</ul>
+  ${habits.length ? `<h3 class="kh" style="margin-top:14px">Habits that follow you</h3><ul class="fhab">${habits.map(h => `<li>${esc(h.todo)}</li>`).join('')}</ul>` : ''}</div>`;
+}
+function thinGoals() {
+ const base = baseView(), notes = base.notes.filter(n => CARRY_NOTES.includes(n.key));
+ const fix = notes.filter(n => n.level !== 'good'), keep = notes.filter(n => n.level === 'good');
+ app.innerHTML = `<section class="band first"><h1 class="vh">Goals</h1>${setupCard(pool())}
+  <div class="plan" style="margin-top:14px">
+   <div class="focus list"><h3>${ICON.target}Carry over: fix these</h3>${fix.slice(0, 4).map(planItem).join('') || '<p class="muted">Nothing that carries over needs fixing.</p>'}</div>
+   <div class="keep list"><h3>${ICON.good}Carry over: keep doing</h3>${keep.slice(0, 3).map(planItem).join('') || '<p class="muted">Nothing yet.</p>'}</div>
+  </div><p class="cap">From your ${esc(roleName(D.mainRole))} games. Notes about laning and farming are left out, since they depend on the role.</p></section>`;
+}
+function newChampBuilds() {
+ const all = D.games.filter(g => !g.remake), heal = all.filter(g => g.enemyHealers.length), phys = all.filter(g => g.enemyPhys >= .6);
+ const fi = all.filter(g => g.role === tRole()).map(g => g.firstItem).filter(v => v != null), fiAvg = fi.length ? fi.reduce((a, v) => a + v, 0) / fi.length : null, fiT = D.firstItemTarget[tRole()];
+ const rows = [];
+ if (heal.length >= 3) { const r = heal.filter(g => g.antiHeal).length / heal.length; rows.push(['Anti-heal against healers', pct(r), r >= .5 ? 'good' : 'bad', `In ${heal.length} games against healing teams.`, r >= .5 ? 'Keep buying it.' : 'Buy an anti-heal item when they have healers.']); }
+ if (phys.length >= 3) { const r = phys.filter(g => g.armorItem).length / phys.length; rows.push(['Armor against heavy physical', pct(r), r >= .4 ? 'good' : 'bad', `In ${phys.length} games where the enemy did 60%+ physical damage.`, r >= .4 ? 'Keep adapting.' : 'Buy an armor item when they are mostly physical.']); }
+ if (fiAvg != null && fiT) rows.push(['First item finished', mmss(fiAvg), fiAvg <= fiT ? 'good' : 'bad', `Your ${esc(roleName(tRole()))} average; the mark is ${fiT}:00.`, fiAvg <= fiT ? 'Keep it up on the new champion.' : 'Fewer low-value backs and steadier CS get you there sooner.']);
+ const tag = tagOf(champ);
+ app.innerHTML = `<section class="band first"><h1>${esc(champName(champ))} builds</h1>
+  <div class="carryhd">${ICON.target}<div><b>No games on ${esc(champName(champ))} yet</b><p>After a few games this tab compares your items and runes. Until then, here are your item habits from every champion.</p></div></div>
+  <ul class="tlist" style="margin-top:12px">${rows.map(([l, v, c, sub, todo]) => `<li class="tm"><div class="tm1"><b>${l}</b><span class="tnow">${v}</span></div>
+   <div class="tm2"><span class="tst" style="color:${TS_COL[c]}"><i>${c === 'good' ? '✓' : '!'}</i>${c === 'good' ? 'Carry this over' : 'Fix this first'}</span></div><p class="hbt" style="margin-bottom:0">${sub} ${todo}</p></li>`).join('')}</ul>
+  ${tag && CLASS_TIPS[tag] ? `<div class="rec work" style="margin-top:14px">${ICON.target}<div><b>Playing a ${esc(tag.toLowerCase())}</b><p>${esc(CLASS_TIPS[tag])}</p></div></div>` : ''}</section>`;
+}
+
 function overview() {
- const games = pool(), view = D.views[role];
- if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ const games = pool(), view = curView();
+ if (isThin()) { app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${setupCard(games)}${carryCard()}${formCard()}</section>`; return; }
  app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
 }
 
 function goals() {
- const games = pool(), view = D.views[role];
- if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ if (isThin()) return thinGoals();
+ const games = pool(), view = curView();
  const deaths = games.flatMap(g => g.deaths.map(d => ({...d, g})));
  // Group deaths into map cells and keep the worst few, so the map shows hotspots, not hundreds of dots.
  const N = 6, cells = {};
@@ -789,7 +889,7 @@ function habitsSection(pt) {
  const bar = r => `<li><span class="cn"><span>${esc(r.label.replace(' (same session)', '').replace(' of a session', ''))}</span><small>${r.games} games${r.games < HB_MIN ? ' · too few to judge' : ''}</small></span>
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${r.games < HB_MIN ? 'var(--axis)' : wrCol(r.wr)}"></i><s></s></span><b style="color:${r.games < HB_MIN ? 'var(--ink2)' : wrCol(r.wr)}">${pct(r.wr)}</b></li>`;
  return `<section class="band" style="padding-top:0"><h2>Habits</h2>
-  <p class="sub">Whether when and how you queue changes your results${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. A difference counts once it's ${Math.round(HB_GAP * 100)}+ points with ${HB_MIN}+ games on each side.</p>
+  <p class="sub">Whether when and how you queue changes your results${pt === D.views.ALL.patterns ? ', across all your games' : (champ === 'ALL' ? '' : ' on ' + esc(champName(champ))) + (role === 'ALL' ? '' : ' as ' + esc(roleName(role)))}. A difference counts once it's ${Math.round(HB_GAP * 100)}+ points with ${HB_MIN}+ games on each side.</p>
   <div class="tsum"><span style="--c:var(--red)"><b>${n('bad')}</b>to watch</span><span style="--c:var(--blue)"><b>${n('good')}</b>strengths</span><span style="--c:var(--c3)"><b>${n('flat')}</b>no pattern</span></div>
   <ul class="tlist" style="margin-top:12px">${hv.map(h => `<li class="tm hb">
    <div class="tm1"><b>${esc(h.q)}</b></div>
@@ -801,10 +901,12 @@ function habitsSection(pt) {
 }
 
 function trendsView() {
- const games = pool(), view = D.views[role];
- const tr = view && view.trends;
- if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
- const pt = view.patterns, chrono = games.slice().reverse();
+ // New territory: show the measures that carry over, from your main role.
+ const thin = isThin() || !curView().trends, n0 = pool().length;
+ const games = thin ? D.games.filter(g => !g.remake && g.role === D.mainRole) : pool(), view = thin ? baseView() : curView();
+ if (!games.length || !view) { app.innerHTML = `<div class="band"><p class="empty">No games yet.</p></div>`; return; }
+ const tr = view.trends && thin ? {...view.trends, rows: view.trends.rows.filter(r => CARRY.includes(r.key))} : view.trends;
+ const pt = thin ? D.views.ALL.patterns : view.patterns, chrono = games.slice().reverse();
  const val = (g, key) => key === 'win' ? (g.win ? 1 : 0) : g[key] ?? null;
  let top = `<section class="band first"><h1>Trends</h1><p class="sub">Play more games in this role to compare recent and earlier games (16 needed).</p></section>`;
  const charts = [];
@@ -820,7 +922,8 @@ function trendsView() {
     <div class="tm2"><span class="tst" style="color:${col}"><i>${r.st[1]}</i>${r.st[2]}</span><span class="twas">was ${FMT[r.fmt](r.earlier)}${r.goal != null ? ` · <button data-goal="${esc(r.key)}" aria-pressed="${r.key === gk}">goal ${r.up ? '≥' : '≤'} ${FMT[r.fmt](r.goal)}${r.key === gk ? ' ★' : ''}</button>` : ''}</span></div>
     <div class="fig tfig" id="tm${i}"><svg role="img" aria-label="${esc(r.label)}: ten-game average over time"></svg></div></li>`; };
   top = `<section class="band first"><h1>Trends</h1>
-   <p class="sub">Your last ${tr.recentN} games against the ${tr.earlierN} before them${role === 'ALL' ? '' : ', as ' + esc(roleName(role))}.</p>
+   ${thin ? `<div class="carryhd">${ICON.target}<div><b>${n0} game${n0 === 1 ? '' : 's'} ${setupName() ? 'on ' + setupName() : ''} so far</b><p>Trends need 16. Until then, here are the habits from your ${esc(roleName(D.mainRole))} games that carry over to any role and champion.</p></div></div>` : ''}
+   <p class="sub">Your last ${tr.recentN} games against the ${tr.earlierN} before them${thin ? ', as ' + esc(roleName(D.mainRole)) : (champ === 'ALL' ? '' : ', on ' + esc(champName(champ))) + (role === 'ALL' ? '' : ', as ' + esc(roleName(role)))}.</p>
    <div class="tsum"><span style="--c:var(--blue)"><b>${n('good')}</b>on track</span><span style="--c:var(--warn)"><b>${n('warn')}</b>stalled</span><span style="--c:var(--red)"><b>${n('bad')}</b>slipping</span></div>
    ${groups.filter(([, rs]) => rs.length).map(([g, rs]) => `<h2 class="tgh">${esc(g)}</h2><ul class="tlist">${rs.map(card).join('')}</ul>`).join('')}
    <p class="cap">Big number: your last ${tr.recentN} games. Lines show your ten-game average over time, with your last ${tr.recentN} games shaded and the goal dashed; the tinted side of the goal is where you want to be. ★ marks the goal you track on Goals; tap another goal to track it. “Improving” and “Slipping” only show when the change is bigger than normal swings.</p></section>`;
@@ -893,8 +996,10 @@ function glance(gs, first, second, third, boots, key, sec, recs) {
 
 function builds() {
  const all = pool();
+ if (champ !== 'ALL' && !all.length) return newChampBuilds();
  if (!all.length) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
  const champs = champsIn(all);
+ if (champ !== 'ALL') buildChamp = champ;
  if (!champs.some(([c]) => c === buildChamp)) buildChamp = champs[0][0];
  const gs = all.filter(g => g.champion === buildChamp), min = gs.length >= 12 ? 4 : 2;
  const fiT = D.firstItemTarget[role === 'ALL' ? D.mainRole : role];
@@ -915,7 +1020,7 @@ function builds() {
  const third = tally(gs, g => g.build[2] ? g.build[2].id : null);
  app.innerHTML = `<section class="band first"><h1>${esc(buildChamp)} builds</h1>
   <p class="sub">${gs.length} games${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}. Win rates on a few games swing a lot, so treat small samples as hints.</p>
-  ${champs.length > 1 ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
+  ${champs.length > 1 && champ === 'ALL' ? champPicker(champs.slice(0, 8), buildChamp, 'data-bc') : ''}
   ${glance(gs, first, second, third, boots, key, sec, recs)}
   <div class="stand"><div class="sh"><h2>What to change</h2></div>${[...work, ...keep].map(recHTML).join('') || '<p class="muted">Play a few more games on this champion for recommendations.</p>'}</div>
   <div class="stand"><div class="sh"><h2>Compare your options</h2><span>win rate on ${esc(buildChamp)}</span></div>
@@ -957,8 +1062,9 @@ function matchAdvice(you, opp, gs) {
 
 function matches() {
  const all = pool();
- if (!all.length) { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
+ if (!all.length && champ === 'ALL') { app.innerHTML = `<div class="band"><p class="empty">No games in this role yet.</p></div>`; return; }
  const champs = champsIn(all);
+ if (champ !== 'ALL') { if (muChamp !== champ) { muChamp = champ; muOpp = null; } if (!champs.length) champs.push([champ, 0]); }
  if (!champs.some(([c]) => c === muChamp)) { muChamp = champs[0][0]; muOpp = null; }
  const mine = all.filter(g => g.champion === muChamp);
  const faced = tally(mine, g => g.opponent).map(r => ({...r, gs: mine.filter(g => g.opponent === r.k)}));
@@ -974,6 +1080,7 @@ function matches() {
   <div class="pick"><label><span>You</span><select id="muc">${champs.map(([c, n]) => `<option value="${esc(c)}"${c === muChamp ? ' selected' : ''}>${esc(c)} (${n})</option>`).join('')}</select></label>
    <label><span>vs</span><select id="muo"><optgroup label="Played against">${faced.map(o => `<option value="${esc(o.k)}"${o.k === muOpp ? ' selected' : ''}>${esc(o.k)} (${o.w}–${o.n - o.w})</option>`).join('')}</optgroup>
     <optgroup label="All champions">${names.filter(n => !facedSet.has(idOf(n))).map(n => `<option value="${esc(idOf(n))}"${idOf(n) === muOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label></div>
+  ${!muOpp ? `<p class="muted" style="margin-top:12px">Pick who you're facing for advice.</p>` : ''}
   ${muOpp ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(muChamp)} vs ${esc(muOpp)}</h2><span>${esc(tagOf(muOpp) || '')}</span></div>
    ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
     <div class="mgames">${gs.slice(0, 6).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
@@ -1150,14 +1257,13 @@ function header() {
  $('#rank').hidden = false;
  $('#rank').innerHTML = `<b>${esc(tier)}</b>`;
  const sel = $('#role'); sel.innerHTML = roleOptions();
- const b = D.banner;
- if (b) {
-  $('#hero').style.backgroundImage = SRC === 'github'
-   ? `url('https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${b.champion.replace(/[^A-Za-z0-9]/g, '')}_0.jpg')`
-   : `url('banner.jpg?c=${encodeURIComponent(b.champion)}')`;
-  $('#champ').hidden = false;
-  $('#champ').innerHTML = `<b>${esc(b.champion)}</b>&nbsp;· ${b.wins}–${b.games - b.wins}`;
-  $('#champ').title = `Your best champion lately: ${b.wins}–${b.games - b.wins} in your last ${b.window} games, ${b.kda.toFixed(1)} KDA`;
+ $('#champsel').innerHTML = champOptions();
+ // Banner art: the champion you picked, or your best recent champion. Outside images may be
+ // blocked in the artifact viewer, so banner.jpg (best champion) sits underneath as a fallback.
+ const show = champ !== 'ALL' ? champ : D.banner && D.banner.champion;
+ if (show) {
+  const dd = `url('https://ddragon.leagueoflegends.com/cdn/img/champion/splash/${show.replace(/[^A-Za-z0-9]/g, '')}_0.jpg')`;
+  $('#hero').style.backgroundImage = SRC === 'github' ? dd : champ === 'ALL' ? `url('banner.jpg?c=${encodeURIComponent(show)}')` : `${dd}, url('banner.jpg')`;
  }
  const real = D.games.filter(g => !g.remake), oldest = D.games[D.games.length - 1], newest = D.games[0];
  $('#acct').innerHTML = `<dt>Riot ID</dt><dd>${esc(D.player.name)}#${esc(D.player.tag)}</dd>
@@ -1167,7 +1273,9 @@ function header() {
   ${newest ? `<dt>Covering</dt><dd>${day(oldest.start)} – ${day(newest.start)}</dd>` : ''}
   ${D.generated ? `<dt>Last updated</dt><dd>${new Date(D.generated).toLocaleString(undefined, {dateStyle: 'medium', timeStyle: 'short'})}</dd>` : ''}`;
 }
-$('#role').onchange = ev => { role = ev.target.value; catF = 'All'; try { localStorage.setItem('coach-role', role); } catch (e) {} route(); };
+$('#role').onchange = ev => { role = ev.target.value; catF = 'All'; try { localStorage.setItem('coach-role', role); } catch (e) {} header(); route(); };
+$('#champsel').onchange = ev => { champ = ev.target.value; catF = 'All'; if (champ !== 'ALL') { buildChamp = champ; muChamp = champ; muOpp = null; }
+ try { localStorage.setItem('coach-champ', champ); } catch (e) {} header(); route(); };
 const gear = $('#gear'), panel = $('#settings');
 const setPanel = open => { panel.hidden = !open; gear.setAttribute('aria-expanded', open); };
 gear.onclick = ev => { ev.stopPropagation(); setPanel(panel.hidden); };
@@ -1214,7 +1322,7 @@ function show(d, src) {
  $('#hero').hidden = false; document.querySelector('.tabbar').hidden = false;
  $('#disconnect').hidden = src !== 'github';
  $('#snapnote').textContent = src === 'github' ? 'Updates daily at 5:50 am Pacific. Ask Claude for an update after a game.' : $('#snapnote').textContent;
- try { const saved = localStorage.getItem('coach-role'); role = saved && D.views[saved] ? saved : (D.mainRole || 'ALL'); } catch (e) { role = D.mainRole || 'ALL'; }
+ try { const saved = localStorage.getItem('coach-role'); role = saved && (saved === 'ALL' || ROLES.includes(saved)) ? saved : (D.mainRole || 'ALL'); const c = localStorage.getItem('coach-champ'); champ = c && (c === 'ALL' || D.champInfo[c]) ? c : 'ALL'; } catch (e) { role = D.mainRole || 'ALL'; }
  header(); route();
 }
 $('#disconnect').onclick = () => { localStorage.removeItem(GH_KEY); localStorage.removeItem('coach-data'); setPanel(false); connectScreen(); };
