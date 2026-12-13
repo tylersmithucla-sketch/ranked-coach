@@ -193,6 +193,11 @@ body.nohero{padding-top:var(--sat)}
 .tsum span,.tsum button{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--c);border-radius:10px;padding:8px 12px;font-size:13px;color:var(--ink2);display:flex;flex-direction:column}
 .tsum button span{all:unset}.tsum b{font:700 24px Saira,sans-serif;color:var(--ink);line-height:1.2}
 .cnote{font-size:13px;line-height:1.45;color:var(--ink2);margin:6px 0 4px}
+.tm.gn{padding:0}.tm.gn summary{list-style:none;cursor:pointer;padding:12px 14px 10px}.tm.gn summary::-webkit-details-marker{display:none}
+.tm.gn .hbt{margin:6px 0 0}.tm.gn .tm1 b{line-height:1.3}
+.nxt{flex:none;font:600 11px Inter,sans-serif;font-style:normal;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);border-radius:99px;padding:2px 8px;align-self:flex-start}
+.gmore{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--blue)}.gmore::after{content:" ›"}.tm.gn details[open] .gmore::after{content:" ⌄"}
+.tm.gn details > .more{padding:0 14px 12px;font-size:14px;line-height:1.45}.tm.gn .more .muted{margin:0 0 8px;font-size:14px}
 .tgh{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line);font:700 20px Saira,sans-serif;color:var(--ink);letter-spacing:0;text-transform:none}
 .tgh::before{content:"";width:4px;align-self:stretch;min-height:22px;border-radius:2px;background:var(--c3)}
 .tgh .tgc{margin-left:auto;display:flex;gap:6px;font:600 12px Inter,sans-serif}
@@ -770,6 +775,18 @@ function overview() {
  app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
 }
 
+// Goals tab: topic groups, trend notes folded into the note on the same measure.
+const GOAL_GROUPS = [['Laning', ['Laning']], ['Fighting', ['Deaths', 'Fighting']], ['Map and objectives', ['Macro', 'Objectives']],
+ ['Backs and economy', ['Backs', 'Economy']], ['Vision', ['Vision']], ['Items', ['Items']], ['Champions and habits', ['Champions', 'Habits']]];
+const TREND_NOTE = {kp: 'kp', firstItem: 'firstitem', objPresence: 'presence', vispm: 'vision', cs10: 'cs', d: 'deaths', lowBacks: 'lowbacks', deaths14: 'deaths'};
+const TREND_CAT = {ctrlBuys: 'Vision', bankMin: 'Backs', goldDiff15: 'Laning', deaths14: 'Deaths', win: 'Champions'};
+const GF = [['bad', 'work on', 'var(--red)'], ['up', 'improving', 'var(--blue)'], ['good', 'strengths', 'var(--c3)']];
+let gFilter = null;
+function goalStatus(n) {
+ const t = n.isTrend ? n : n.tr;
+ if (t) return t.level === 'good' ? ['up', 'Improving', 'var(--blue)', '▲'] : ['down', 'Slipping', 'var(--red)', '▼'];
+ return n.level === 'good' ? ['good', 'Strength', 'var(--c3)', '✓'] : ['bad', n.level === 'critical' ? 'Work on first' : 'Work on', 'var(--red)', '!'];
+}
 function goals() {
  if (isThin()) return thinGoals();
  const games = pool(), view = curView();
@@ -782,19 +799,34 @@ function goals() {
  const hot = worst.map(c => { const early = c.filter(e => e.d.phase === 'early').length, multi = c.filter(e => (e.d.by || []).length > 1).length;
   return {x: c.reduce((a, e) => a + e.x, 0) / c.length, y: c.reduce((a, e) => a + e.y, 0) / c.length, num: c.length, size: .035 + .045 * Math.sqrt(c.length / most),
    tip: `<b>${c.length} deaths here</b> (${pct(c.length / deaths.length)} of all)<br>${early} before 14 min · ${pct(multi / c.length)} to 2+ enemies`}; });
+ // One card per topic: a trend on the same measure folds into its note, cards sit under
+ // Trends-style group headers, and the three summary boxes filter by status.
+ const notes = [], byKey = {};
+ view.notes.forEach(n => { if (!n.key.startsWith('trend-')) { const x = {...n}; notes.push(x); byKey[n.key] = x; } });
+ view.notes.filter(n => n.key.startsWith('trend-')).forEach(t => { const m = TREND_NOTE[t.key.slice(6)], base = m && byKey[m];
+  if (base) base.tr = t; else notes.push({...t, cat: TREND_CAT[t.key.slice(6)] || 'Other', isTrend: true}); });
+ notes.forEach(n => n.gs = goalStatus(n));
+ const nextUp = new Set(view.plan.focus), cnt = c => notes.filter(n => n.gs[0] === c).length;
+ if (gFilter && !cnt(gFilter)) gFilter = null;
+ const order = {bad: 0, up: 1, down: 0, good: 2};
+ const groups = GOAL_GROUPS.map(([g, cats]) => [g, notes.filter(n => cats.includes(n.cat))]);
+ const placed = new Set(groups.flatMap(([, ns]) => ns)), other = notes.filter(n => !placed.has(n)); if (other.length) groups.push(['Other', other]);
+ const shown = ns => (gFilter ? ns.filter(n => n.gs[0] === gFilter || (gFilter === 'bad' && n.gs[0] === 'down')) : ns)
+  .sort((a, b) => (nextUp.has(b.key) - nextUp.has(a.key)) || order[a.gs[0]] - order[b.gs[0]] || b.score - a.score);
+ const counts = ns => `<span class="tgc">${GF.map(([c, , col]) => { const k = ns.filter(n => n.gs[0] === c || (c === 'bad' && n.gs[0] === 'down')).length; return k ? `<i style="--c:${col}">${k}</i>` : ''; }).join('')}</span>`;
+ const card = n => `<li class="tm gn"><details><summary>
+   <div class="tm1"><b>${esc(n.title)}</b>${nextUp.has(n.key) ? '<i class="nxt">Next up</i>' : ''}</div>
+   <div class="tm2"><span class="tst" style="color:${n.gs[2]}"><i>${n.gs[3]}</i>${n.gs[1]}</span>${n.tr ? `<span class="twas">${esc(n.tr.title.replace(/^[^:]*:\s*/, ''))}</span>` : ''}</div>
+   <p class="hbt">${esc(n.short || '')}</p><span class="gmore">Details</span></summary>${more(n)}</details></li>`;
+ const nW = cnt('bad') + cnt('down');
  app.innerHTML = `<section class="band first">
   <h1 class="vh">Goals</h1>
-  <div class="plan">
-   ${goalCard(view, games)}
-   <div class="focus list"><h3>${ICON.target}Focus on next</h3>${view.plan.focus.map(k => view.notes.find(n => n.key === k)).filter(Boolean).map(planItem).join('') || '<p class="muted">Nothing urgent right now.</p>'}</div>
-   <div class="keep list"><h3>${ICON.good}Keep doing</h3>${view.plan.keep.map(k => view.notes.find(n => n.key === k)).filter(Boolean).map(planItem).join('') || '<p class="muted">Strengths and trends need a few more games.</p>'}</div>
-  </div></section>
- <section class="band" style="padding-top:0"><div class="allnotes">
-  <h2>All coaching notes</h2>
-   <div class="chips" role="group" aria-label="Topic" style="margin:0 0 14px">${['All', ...new Set(view.notes.map(n => n.cat))].map(c => `<button class="chip" data-cat="${esc(c)}" aria-pressed="${c === catF}">${esc(c)}</button>`).join('')}</div>
-   <div class="notes list">${view.notes.filter(n => catF === 'All' || n.cat === catF).map(noteHTML).join('') || '<p class="muted">Play a few more games in this role for notes.</p>'}</div>
- </div></section>`;
- app.querySelectorAll('[data-cat]').forEach(b => b.onclick = () => { catF = b.dataset.cat; const y = scrollY; route(); scrollTo(0, y); });
+  <div class="plan">${goalCard(view, games)}</div>
+  <div class="tsum${gFilter ? ' on' : ''}" role="group" aria-label="Filter by status">${GF.map(([c, l, col]) => { const k = c === 'bad' ? nW : cnt(c); return `<button class="tf" data-gf="${c}" style="--c:${col}" aria-pressed="${gFilter === c}"${k ? '' : ' disabled'}><b>${k}</b>${l}</button>`; }).join('')}</div>
+  <p class="tfnote">${gFilter ? `<span>Showing only <b style="color:${GF.find(t => t[0] === gFilter)[2]}">${GF.find(t => t[0] === gFilter)[1]}</b></span><button data-gf="">Show all</button>` : '<span>Tap a box to show only those. Tap a card for details.</span>'}</p>
+  ${groups.filter(([, ns]) => shown(ns).length).map(([g, ns]) => `<h2 class="tgh">${esc(g)}${gFilter ? '' : counts(ns)}</h2><ul class="tlist">${shown(ns).map(card).join('')}</ul>`).join('') || '<p class="muted">Play a few more games in this role for notes.</p>'}
+ </section>`;
+ app.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { const v = b.dataset.gf || null; gFilter = gFilter === v ? null : v; const y = scrollY; route(); scrollTo(0, Math.min(y, scrollY + innerHeight)); });
  app.querySelectorAll('.dmap').forEach(box => {
   box.innerHTML = `<div class="mapbox"><svg role="img" aria-label="Map of the areas where you die most"></svg></div><p class="cap">Your ${hot.length} worst spots, with deaths in each. Your base is bottom-left.</p>`;
   drawMap(box.firstChild, hot);
