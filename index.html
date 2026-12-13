@@ -194,7 +194,8 @@ body.nohero{padding-top:var(--sat)}
 .cnote{font-size:13px;line-height:1.45;color:var(--ink2);margin:6px 0 4px}
 .tm.gn{padding:0}.tm.gn summary{list-style:none;cursor:pointer;padding:12px 14px 10px}.tm.gn summary::-webkit-details-marker{display:none}
 .tm.gn .hbt{margin:6px 0 0}.tm.gn .tm1 b{line-height:1.3}
-.nxt{flex:none;font:600 11px Inter,sans-serif;font-style:normal;color:var(--warn);border:1px solid color-mix(in srgb,var(--warn) 50%,transparent);border-radius:99px;padding:2px 8px;align-self:flex-start}
+.nxt{flex:none;font:600 11px Inter,sans-serif;font-style:normal;color:var(--ink);background:color-mix(in srgb,var(--c3) 22%,transparent);border-radius:99px;padding:1px 8px;margin-left:8px}
+.gimp{flex:none;display:flex;flex-direction:column;align-items:flex-end;line-height:1}.gimp b{font:700 20px Saira,sans-serif;color:var(--blue)}.gimp small{font-size:11px;color:var(--ink2);margin-top:2px}
 .gmore{display:inline-block;margin-top:6px;font-size:12px;font-weight:600;color:var(--blue)}.gmore::after{content:" ›"}.tm.gn details[open] .gmore::after{content:" ⌄"}
 .tm.gn details > .more{padding:0 14px 12px;font-size:14px;line-height:1.45}.tm.gn .more .muted{margin:0 0 8px;font-size:14px}
 .tgh{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding:0 0 9px;border-bottom:1px solid var(--line);font:700 20px Saira,sans-serif;color:var(--ink);letter-spacing:0;text-transform:none}
@@ -264,6 +265,8 @@ button.tf:disabled{opacity:.35;cursor:default}
 .mt{margin-top:22px}
 .mlist,.glist{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 .mlist li{display:grid;grid-template-columns:minmax(0,1fr) auto 7em;gap:12px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;font-size:15px}
+.pick.one{grid-template-columns:1fr}.mlink{background:none;border:0;padding:0;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2);text-decoration:underline;text-decoration-color:var(--axis)}.mlink.w{color:var(--blue)}.mlink.l{color:var(--red)}
+.tsum button{font-size:13px}.msep{color:var(--axis)}
 .mn{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mdots{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .mdots a{width:12px;height:12px;border-radius:50%;border:2px solid var(--blue);background:var(--blue)}
@@ -390,11 +393,11 @@ main.wrap{padding-top:4px}
 </div></header>
 <nav class="tabbar" aria-label="Sections"><div>
  <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Summary</a>
- <a href="#last" data-v="last"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Last game</a>
  <a href="#goals" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Goals</a>
- <a href="#builds" data-v="builds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Builds</a>
  <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
+ <a href="#builds" data-v="builds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Builds</a>
  <a href="#matches" data-v="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Matchups</a>
+ <a href="#last" data-v="last"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Last game</a>
 </div></nav>
 <main id="app" class="wrap"><p class="empty">Loading your games…</p></main>
 <div id="tip" hidden></div>
@@ -416,7 +419,7 @@ ICON.target = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="6.5" fill="none
 ICON.up = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--good)"/><path d="M8 12V4.5M4.8 7.6L8 4.4l3.2 3.2" stroke="#060a14" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ICON.down = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="8" fill="var(--crit)"/><path d="M8 4v7.5M4.8 8.4L8 11.6l3.2-3.2" stroke="#060a14" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 ICON.steady = '<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="none" stroke="var(--ink2)" stroke-width="1.5"/><path d="M5 8h6" stroke="var(--ink2)" stroke-width="2" stroke-linecap="round"/></svg>';
-const LABEL = {good: 'Strength', warning: 'Work on', critical: 'Priority', up: 'Improving', down: 'Slipping', steady: 'Steady'};
+const LABEL = {good: 'Strength', warning: 'Needs work', critical: 'Priority', up: 'Improving', down: 'Slipping', steady: 'Steady'};
 const tag = lvl => `<span class="tag">${ICON[lvl]}${LABEL[lvl]}</span>`;
 const noteTag = n => tag(n.trend ? (n.level === 'good' ? 'up' : 'down') : n.level);
 const gameNum = id => String(id).split('_')[1];
@@ -779,12 +782,35 @@ const GOAL_GROUPS = [['Laning', ['Laning']], ['Fighting', ['Deaths', 'Fighting']
  ['Backs and economy', ['Backs', 'Economy']], ['Vision', ['Vision']], ['Items', ['Items']], ['Champions and habits', ['Champions', 'Habits']]];
 const TREND_NOTE = {kp: 'kp', firstItem: 'firstitem', objPresence: 'presence', vispm: 'vision', cs10: 'cs', d: 'deaths', lowBacks: 'lowbacks', deaths14: 'deaths'};
 const TREND_CAT = {ctrlBuys: 'Vision', bankMin: 'Backs', goldDiff15: 'Laning', deaths14: 'Deaths', win: 'Champions'};
-const GF = [['bad', 'work on', 'var(--red)'], ['up', 'improving', 'var(--blue)'], ['good', 'strengths', 'var(--c3)']];
+const GF = [['good', 'on track', 'var(--blue)'], ['warn', 'needs work', 'var(--warn)'], ['bad', 'slipping', 'var(--red)']];
 let gFilter = null;
 function goalStatus(n) {
  const t = n.isTrend ? n : n.tr;
- if (t) return t.level === 'good' ? ['up', 'Improving', 'var(--blue)', '▲'] : ['down', 'Slipping', 'var(--red)', '▼'];
- return n.level === 'good' ? ['good', 'Strength', 'var(--c3)', '✓'] : ['bad', n.level === 'critical' ? 'Work on first' : 'Work on', 'var(--red)', '!'];
+ if (t) return t.level === 'good' ? ['good', 'Improving', 'var(--blue)', '▲'] : ['bad', 'Slipping', 'var(--red)', '▼'];
+ return n.level === 'good' ? ['good', 'Strength', 'var(--blue)', '✓'] : ['warn', 'Needs work', 'var(--warn)', '!'];
+}
+// Climb impact: how much your win rate would move if the games where you miss this looked like
+// the games where you hit it: (share of games missed) x (win rate when hit - win rate when missed).
+// It's an estimate: losing games also drag these numbers down, so read it as a ranking.
+const NOTE_METRIC = {deaths: ['d'], lowbacks: ['lowBacks'], presence: ['objPresence'], kp: ['kp'], vision: ['vispm'], cs: ['cs10'], firstitem: ['firstItem'],
+ deathbacks: ['deathBacks15', false, 1], backobj: ['backBeforeObj', false, 0], lane: ['goldDiff15', true, 0], objdeaths: ['deaths14']};
+function climbImpact(n, games, view) {
+ const key = n.key.startsWith('trend-') ? n.key.slice(6) : n.key;
+ let test;
+ if (key === 'armor') { const gs = games.filter(g => g.enemyPhys >= .6); test = [gs, g => !!g.armorItem]; }
+ else if (key === 'pool') { const top = champsIn(games)[0]; test = top && [games, g => g.champion === top[0]]; }
+ else if (key === 'side') return {v: null, why: "You can't choose your side"};
+ else {
+  const m = NOTE_METRIC[key] || [key], row = view.trends && view.trends.rows.find(r => r.key === m[0]);
+  const up = row && row.goal != null ? row.up : m[1], goal = row && row.goal != null ? row.goal : m[2];
+  if (goal == null || !games.some(g => g[m[0]] != null)) return {v: null};
+  test = [games.filter(g => g[m[0]] != null), g => up ? g[m[0]] >= goal : g[m[0]] <= goal];
+ }
+ if (!test) return {v: null};
+ const [gs, ok] = test, hit = gs.filter(ok), miss = gs.filter(g => !ok(g));
+ if (hit.length < 5 || miss.length < 5) return {v: null};
+ const wr = a => a.filter(g => g.win).length / a.length;
+ return {v: Math.max(0, wr(hit) - wr(miss)) * miss.length / games.length, hit: wr(hit), miss: wr(miss), nMiss: miss.length};
 }
 function goals() {
  if (isThin()) return thinGoals();
@@ -804,25 +830,32 @@ function goals() {
  view.notes.forEach(n => { if (!n.key.startsWith('trend-')) { const x = {...n}; notes.push(x); byKey[n.key] = x; } });
  view.notes.filter(n => n.key.startsWith('trend-')).forEach(t => { const m = TREND_NOTE[t.key.slice(6)], base = m && byKey[m];
   if (base) base.tr = t; else notes.push({...t, cat: TREND_CAT[t.key.slice(6)] || 'Other', isTrend: true}); });
- notes.forEach(n => n.gs = goalStatus(n));
- const nextUp = new Set(view.plan.focus), cnt = c => notes.filter(n => n.gs[0] === c).length;
+ notes.forEach(n => { n.gs = goalStatus(n); n.imp = climbImpact(n, games, view); });
+ const fixable = n => n.gs[0] !== 'good', impv = n => fixable(n) && n.imp.v != null ? n.imp.v : -1;
+ const nextUp = new Set(notes.filter(n => fixable(n) && n.imp.v > .005).sort((a, b) => impv(b) - impv(a)).slice(0, 3).map(n => n.key));
+ if (!nextUp.size) view.plan.focus.forEach(k => nextUp.add(k));
+ const cnt = c => notes.filter(n => n.gs[0] === c).length;
  if (gFilter && !cnt(gFilter)) gFilter = null;
- const order = {bad: 0, up: 1, down: 0, good: 2};
+ const order = {bad: 0, warn: 1, good: 2};
  const groups = GOAL_GROUPS.map(([g, cats]) => [g, notes.filter(n => cats.includes(n.cat))]);
  const placed = new Set(groups.flatMap(([, ns]) => ns)), other = notes.filter(n => !placed.has(n)); if (other.length) groups.push(['Other', other]);
- const shown = ns => (gFilter ? ns.filter(n => n.gs[0] === gFilter || (gFilter === 'bad' && n.gs[0] === 'down')) : ns)
-  .sort((a, b) => (nextUp.has(b.key) - nextUp.has(a.key)) || order[a.gs[0]] - order[b.gs[0]] || b.score - a.score);
- const counts = ns => `<span class="tgc">${GF.map(([c, , col]) => { const k = ns.filter(n => n.gs[0] === c || (c === 'bad' && n.gs[0] === 'down')).length; return k ? `<i style="--c:${col}">${k}</i>` : ''; }).join('')}</span>`;
+ // Biggest climb first: cards by impact, groups by their best card.
+ const rank = (a, b) => impv(b) - impv(a) || order[a.gs[0]] - order[b.gs[0]] || b.score - a.score;
+ groups.forEach(gr => gr[1].sort(rank));
+ groups.sort((a, b) => Math.max(-1, ...b[1].map(impv)) - Math.max(-1, ...a[1].map(impv)));
+ const shown = ns => gFilter ? ns.filter(n => n.gs[0] === gFilter) : ns;
+ const counts = ns => `<span class="tgc">${GF.map(([c, , col]) => { const k = ns.filter(n => n.gs[0] === c).length; return k ? `<i style="--c:${col}">${k}</i>` : ''; }).join('')}</span>`;
+ const impHTML = n => fixable(n) && n.imp.v != null ? `<span class="gimp" title="Win ${pct(n.imp.hit)} when you hit this, ${pct(n.imp.miss)} when you miss (${n.imp.nMiss} games)"><b>+${Math.max(1, Math.round(n.imp.v * 100))}%</b><small>win rate</small></span>` : '';
  const card = n => `<li class="tm gn"><details><summary>
-   <div class="tm1"><b>${esc(n.title)}</b>${nextUp.has(n.key) ? '<i class="nxt">Next up</i>' : ''}</div>
-   <div class="tm2"><span class="tst" style="color:${n.gs[2]}"><i>${n.gs[3]}</i>${n.gs[1]}</span>${n.tr ? `<span class="twas">${esc(n.tr.title.replace(/^[^:]*:\s*/, ''))}</span>` : ''}</div>
+   <div class="tm1"><b>${esc(n.title)}</b>${impHTML(n)}</div>
+   <div class="tm2"><span class="tst" style="color:${n.gs[2]}"><i>${n.gs[3]}</i>${n.gs[1]}${nextUp.has(n.key) ? '<i class="nxt">Next up</i>' : ''}</span>${n.tr ? `<span class="twas">${esc(n.tr.title.replace(/^[^:]*:\s*/, ''))}</span>` : ''}</div>
    <p class="hbt">${esc(n.short || '')}</p><span class="gmore">Details</span></summary>${more(n)}</details></li>`;
- const nW = cnt('bad') + cnt('down');
+
  app.innerHTML = `<section class="band first">
   <h1 class="vh">Goals</h1>
   <div class="plan">${goalCard(view, games)}</div>
-  <div class="tsum${gFilter ? ' on' : ''}" role="group" aria-label="Filter by status">${GF.map(([c, l, col]) => { const k = c === 'bad' ? nW : cnt(c); return `<button class="tf" data-gf="${c}" style="--c:${col}" aria-pressed="${gFilter === c}"${k ? '' : ' disabled'}><b>${k}</b>${l}</button>`; }).join('')}</div>
-  <p class="tfnote">${gFilter ? `<span>Showing only <b style="color:${GF.find(t => t[0] === gFilter)[2]}">${GF.find(t => t[0] === gFilter)[1]}</b></span><button data-gf="">Show all</button>` : '<span>Tap a box to show only those. Tap a card for details.</span>'}</p>
+  <div class="tsum${gFilter ? ' on' : ''}" role="group" aria-label="Filter by status">${GF.map(([c, l, col]) => { const k = cnt(c); return `<button class="tf" data-gf="${c}" style="--c:${col}" aria-pressed="${gFilter === c}"${k ? '' : ' disabled'}><b>${k}</b>${l}</button>`; }).join('')}</div>
+  <p class="tfnote">${gFilter ? `<span>Showing only <b style="color:${GF.find(t => t[0] === gFilter)[2]}">${GF.find(t => t[0] === gFilter)[1]}</b></span><button data-gf="">Show all</button>` : '<span>Biggest climb first: +% is the win rate you could gain. Tap a card for details.</span>'}</p>
   ${groups.filter(([, ns]) => shown(ns).length).map(([g, ns]) => `<h2 class="tgh">${esc(g)}${gFilter ? '' : counts(ns)}</h2><ul class="tlist">${shown(ns).map(card).join('')}</ul>`).join('') || '<p class="muted">Play a few more games in this role for notes.</p>'}
  </section>`;
  app.querySelectorAll('[data-gf]').forEach(b => b.onclick = () => { const v = b.dataset.gf || null; gFilter = gFilter === v ? null : v; const y = scrollY; route(); scrollTo(0, Math.min(y, scrollY + innerHeight)); });
@@ -864,7 +897,7 @@ function trendStatus(r) {
  if (at == null) return v === 'improving' ? ['good', '▲', 'Improving'] : v === 'slipping' ? ['bad', '▼', 'Slipping'] : ['flat', '—', 'Steady'];
  if (v === 'slipping') return at ? ['warn', '▼', 'Slipping, still on target'] : ['bad', '▼', 'Slipping'];
  if (v === 'improving') return at ? ['good', '▲', 'On target and improving'] : ['good', '▲', 'Closing in'];
- return at ? ['good', '✓', 'On target'] : ['warn', '—', 'Not moving'];
+ return at ? ['good', '✓', 'On target'] : ['warn', '!', 'Needs work'];
 }
 
 function drawMini(fig, vals, row, k, col) {
@@ -903,20 +936,20 @@ function habitVerdicts(pt) {
  { const rows = pt.session || [], s = ok(rows), first = s.find(r => /1st/.test(r.label)), later = s.filter(r => r !== first);
    const lw = later.reduce((a, r) => a + r.wr * r.games, 0), ln = later.reduce((a, r) => a + r.games, 0), lr = ln ? lw / ln : null;
    let v = ['flat', '—', 'No pattern'], t = 'Your results hold up through a session.', todo = 'Play as long as you feel sharp.';
-   if (first && lr != null && first.wr - lr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `Your first game wins ${pct(first.wr)}; later games drop to ${pct(lr)}.`; todo = 'Take a 10-minute break between games, and stop after 2 or 3.'; }
-   else if (first && lr != null && lr - first.wr >= HB_GAP) { v = ['good', '▲', 'Strength']; t = `You get better as you go: ${pct(lr)} after your first game vs ${pct(first.wr)} in it.`; todo = 'Warm up with a normal game or the practice tool before ranked.'; }
+   if (first && lr != null && first.wr - lr >= HB_GAP) { v = ['warn', '!', 'Needs work']; t = `Your first game wins ${pct(first.wr)}; later games drop to ${pct(lr)}.`; todo = 'Take a 10-minute break between games, and stop after 2 or 3.'; }
+   else if (first && lr != null && lr - first.wr >= HB_GAP) { v = ['good', '✓', 'Strength']; t = `You get better as you go: ${pct(lr)} after your first game vs ${pct(first.wr)} in it.`; todo = 'Warm up with a normal game or the practice tool before ranked.'; }
    out.push({q: 'Should you stop after a few games?', rows, v, t, todo}); }
  // 2. After a loss
  { const rows = pt.after || [], w = ok(rows).find(r => /win/i.test(r.label)), l = ok(rows).find(r => /loss/i.test(r.label));
    let v = ['flat', '—', 'No pattern'], t = 'A loss doesn\'t carry into your next game.', todo = 'No need to stop after a loss.';
-   if (w && l && w.wr - l.wr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `After a loss you win ${pct(l.wr)}, against ${pct(w.wr)} after a win.`; todo = 'After a loss, take a break before you queue again.'; }
-   else if (l && l.wr >= .55) { v = ['good', '▲', 'Strength']; t = `You bounce back: ${pct(l.wr)} in the game after a loss.`; todo = 'Keep queueing after a loss if you feel fine.'; }
+   if (w && l && w.wr - l.wr >= HB_GAP) { v = ['warn', '!', 'Needs work']; t = `After a loss you win ${pct(l.wr)}, against ${pct(w.wr)} after a win.`; todo = 'After a loss, take a break before you queue again.'; }
+   else if (l && l.wr >= .55) { v = ['good', '✓', 'Strength']; t = `You bounce back: ${pct(l.wr)} in the game after a loss.`; todo = 'Keep queueing after a loss if you feel fine.'; }
    out.push({q: 'Does a loss carry into your next game?', rows, v, t, todo}); }
  // 3. Game length
  { const rows = pt.length || [], s = ok(rows);
    let v = ['flat', '—', 'No pattern'], t = 'You win about as often in short and long games.', todo = 'Nothing to change here.';
    if (s.length >= 2) { const best = s.slice().sort((a, b) => b.wr - a.wr)[0], worst = s.slice().sort((a, b) => a.wr - b.wr)[0];
-    if (best.wr - worst.wr >= HB_GAP) { v = ['bad', '!', 'Watch this']; t = `You win ${pct(best.wr)} in games of ${best.label.toLowerCase()} but ${pct(worst.wr)} in games ${/under/i.test(worst.label) ? 'under 25 min' : /longer/i.test(worst.label) ? 'of 32 min or longer' : worst.label.toLowerCase()}.`;
+    if (best.wr - worst.wr >= HB_GAP) { v = ['warn', '!', 'Needs work']; t = `You win ${pct(best.wr)} in games of ${best.label.toLowerCase()} but ${pct(worst.wr)} in games ${/under/i.test(worst.label) ? 'under 25 min' : /longer/i.test(worst.label) ? 'of 32 min or longer' : worst.label.toLowerCase()}.`;
      todo = /longer/i.test(worst.label) ? 'Late games slip away. When you\'re ahead at 25 minutes, group for Baron and towers instead of farming side lanes.'
       : /under/i.test(worst.label) ? 'Short games are early stomps against you. Play safer before 15 minutes and ward for the enemy jungler.'
       : 'Mid-length games are your weak spot. Look at your Last game tab for where these are decided.'; } }
@@ -925,7 +958,7 @@ function habitVerdicts(pt) {
  { const rows = pt.side || [], b = ok(rows).find(r => /blue/i.test(r.label)), r = ok(rows).find(r => /red/i.test(r.label));
    let v = ['flat', '—', 'No pattern'], t = 'You win about as often on either side.', todo = 'Nothing to change here.';
    if (b && r && Math.abs(b.wr - r.wr) >= HB_GAP) { const weak = b.wr < r.wr ? 'blue' : 'red', lo = Math.min(b.wr, r.wr), hi = Math.max(b.wr, r.wr);
-    v = ['bad', '!', 'Watch this']; t = `You win ${pct(hi)} on ${weak === 'red' ? 'blue' : 'red'} side but ${pct(lo)} on ${weak} side.`;
+    v = ['warn', '!', 'Needs work']; t = `You win ${pct(hi)} on ${weak === 'red' ? 'blue' : 'red'} side but ${pct(lo)} on ${weak} side.`;
     todo = `You can't pick your side, but on ${weak} side play safer early: ward river sooner, and track the enemy jungler before you trade.`; }
    out.push({q: 'Does your map side matter?', rows, v, t, todo}); }
  return out;
@@ -936,7 +969,7 @@ function habitsSection(pt) {
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${r.games < HB_MIN ? 'var(--axis)' : wrCol(r.wr)}"></i><s></s></span><b style="color:${r.games < HB_MIN ? 'var(--ink2)' : wrCol(r.wr)}">${pct(r.wr)}</b></li>`;
  return `<section class="band" style="padding-top:0"><h2>Habits</h2>
   <p class="sub">Whether when and how you queue changes your results${pt === D.views.ALL.patterns ? ', across all your games' : (champ === 'ALL' ? '' : ' on ' + esc(champName(champ))) + (role === 'ALL' ? '' : ' as ' + esc(roleName(role)))}. A difference counts once it's ${Math.round(HB_GAP * 100)}+ points with ${HB_MIN}+ games on each side.</p>
-  <div class="tsum"><span style="--c:var(--red)"><b>${n('bad')}</b>to watch</span><span style="--c:var(--blue)"><b>${n('good')}</b>strengths</span><span style="--c:var(--c3)"><b>${n('flat')}</b>no pattern</span></div>
+  <div class="tsum"><span style="--c:var(--blue)"><b>${n('good')}</b>on track</span><span style="--c:var(--warn)"><b>${n('warn')}</b>needs work</span><span style="--c:var(--c3)"><b>${n('flat')}</b>no pattern</span></div>
   <ul class="tlist" style="margin-top:12px">${hv.map(h => `<li class="tm hb">
    <div class="tm1"><b>${esc(h.q)}</b></div>
    <div class="tm2"><span class="tst" style="color:${TS_COL[h.v[0]]}"><i>${h.v[1]}</i>${h.v[2]}</span></div>
@@ -947,7 +980,7 @@ function habitsSection(pt) {
 }
 
 let tFilter = null;
-const TF = [['good', 'on track', 'var(--blue)'], ['warn', 'stalled', 'var(--warn)'], ['bad', 'slipping', 'var(--red)']];
+const TF = [['good', 'on track', 'var(--blue)'], ['warn', 'needs work', 'var(--warn)'], ['bad', 'slipping', 'var(--red)']];
 function trendsView() {
  // New territory: show the measures that carry over, from your main role.
  const thin = isThin() || !curView().trends, n0 = pool().length;
@@ -988,7 +1021,8 @@ function trendsView() {
 }
 
 /* ---------- Builds: items and runes for one champion, with recommendations ---------- */
-let buildChamp = null, muChamp = null, muOpp = null;
+let buildChamp = null, muChamp = null, muOpp = null, muF = null;
+const MF = [['good', 'winning', 'var(--blue)'], ['warn', 'even', 'var(--warn)'], ['bad', 'losing', 'var(--red)']];
 const champsIn = games => { const m = {}; games.forEach(g => m[g.champion] = (m[g.champion] || 0) + 1); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
 const tally = (gs, f) => { const m = new Map(); gs.forEach(g => { const k = f(g); if (k == null) return; const r = m.get(k) || {k, n: 0, w: 0}; r.n++; r.w += g.win ? 1 : 0; m.set(k, r); });
  return [...m.values()].map(r => ({...r, wr: r.w / r.n})).sort((a, b) => b.n - a.n || b.wr - a.wr); };
@@ -1181,30 +1215,36 @@ function matches() {
  const faced = tally(mine, g => g.opponent).map(r => ({...r, gs: mine.filter(g => g.opponent === r.k)}));
  if (!muOpp) muOpp = mine.find(g => g.opponent) ? mine.find(g => g.opponent).opponent : null;
  const gs = mine.filter(g => g.opponent === muOpp), A = muOpp ? matchAdvice(muChamp, muOpp, gs) : null;
- const byTag = tally(mine.filter(g => tagOf(g.opponent)), g => tagOf(g.opponent));
  const dots = gs => `<span class="mdots">${gs.slice(0, 12).map(g => `<i class="${g.win ? 'met' : 'miss'}"></i>`).join('')}</span>`;
  const row = o => `<li><button class="mrow" data-opp="${esc(o.k)}" aria-pressed="${o.k === muOpp}"><span class="mn"><b>${esc(o.k)}</b> <span class="muted">${o.w}–${o.n - o.w}</span></span>${dots(o.gs)}</button></li>`;
- const hard = faced.filter(o => o.n >= 2 && o.wr < .5).sort((a, b) => a.wr - b.wr).slice(0, 4), best = faced.filter(o => o.n >= 2 && o.wr > .5).sort((a, b) => b.wr - a.wr).slice(0, 4);
+ // Lanes: winning / even / losing (2+ games), grouped by the opponent's class.
+ const mst = o => o.wr > .5 ? 'good' : o.wr < .5 ? 'bad' : 'warn', two = faced.filter(o => o.n >= 2), mcnt = c => two.filter(o => mst(o) === c).length;
+ if (muF && !mcnt(muF)) muF = null;
+ const mgroups = [...new Set(faced.map(o => tagOf(o.k) || 'Other'))].map(t => { const os = faced.filter(o => (tagOf(o.k) || 'Other') === t), gs2 = os.flatMap(o => o.gs);
+   return [t + 's', os.filter(o => o.n >= 2 && (!muF || mst(o) === muF)).sort((a, b) => b.n - a.n || b.wr - a.wr), {n: gs2.length, w: gs2.filter(g => g.win).length},
+    os.filter(o => o.n < 2).map(o => `<button class="mlink ${o.w ? 'w' : 'l'}" data-opp="${esc(o.k)}">${esc(champName(o.k))}</button>`).join('<span class="msep"> · </span>')]; })
+  .filter(([, os, , once]) => os.length || (once && !muF)).sort((a, b) => b[2].n - a[2].n);
  const names = Object.values(D.champInfo).map(c => c.name).sort(), facedSet = new Set(faced.map(o => o.k));
  const idOf = n => Object.keys(D.champInfo).find(k => D.champInfo[k].name === n) || n;
  app.innerHTML = `<section class="band first"><h1>Matchups</h1>
-  <div class="pick"><label><span>You</span><select id="muc">${champs.map(([c, n]) => `<option value="${esc(c)}"${c === muChamp ? ' selected' : ''}>${esc(c)} (${n})</option>`).join('')}</select></label>
-   <label><span>vs</span><select id="muo"><optgroup label="Played against">${faced.map(o => `<option value="${esc(o.k)}"${o.k === muOpp ? ' selected' : ''}>${esc(o.k)} (${o.w}–${o.n - o.w})</option>`).join('')}</optgroup>
+  <p class="sub">As <b>${esc(champName(muChamp))}</b>${champ === 'ALL' ? ' (your most played; change champion at the top)' : ''}. Pick who you're facing.</p>
+  <div class="pick one"><label><span>vs</span><select id="muo"><optgroup label="Played against">${faced.map(o => `<option value="${esc(o.k)}"${o.k === muOpp ? ' selected' : ''}>${esc(o.k)} (${o.w}–${o.n - o.w})</option>`).join('')}</optgroup>
     <optgroup label="All champions">${names.filter(n => !facedSet.has(idOf(n))).map(n => `<option value="${esc(idOf(n))}"${idOf(n) === muOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label></div>
   ${!muOpp ? `<p class="muted" style="margin-top:12px">Pick who you're facing for advice.</p>` : ''}
   ${muOpp ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(muChamp)} vs ${esc(muOpp)}</h2><span>${esc(tagOf(muOpp) || '')}</span></div>
    ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
-    <div class="mgames">${gs.slice(0, 6).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
+    <div class="mgames">${gs.slice(0, 3).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
     : `<p class="muted" style="margin:6px 0 0">No games against ${esc(muOpp)} on ${esc(muChamp)} yet. Here's what to expect from a ${esc((tagOf(muOpp) || 'champion').toLowerCase())}.</p>`}
    ${A.out.map(r => recHTML(r).replace('<b>Try:', r.gen ? `<b>${esc(tagOf(muOpp))}s:` : '<b>Try:')).join('')}
-   ${byTag.length ? `<p class="cap">On ${esc(muChamp)}: ${byTag.map(t => `${t.w}–${t.n - t.w} vs ${esc(t.k)}s`).join(' · ')}</p>` : ''}</div>` : ''}
+</div>` : ''}
  </section>
- <section class="band" style="padding-top:0"><div class="grid2">
-  <div><h2>Hardest lanes</h2>${hard.length ? `<ul class="mlist">${hard.map(row).join('')}</ul>` : '<p class="muted">No losing matchup with 2+ games.</p>'}</div>
-  <div><h2>Best lanes</h2>${best.length ? `<ul class="mlist">${best.map(row).join('')}</ul>` : '<p class="muted">No winning matchup with 2+ games yet.</p>'}</div></div>
-  <details class="all"><summary>All ${faced.length} opponents on ${esc(muChamp)}</summary><ul class="mlist">${faced.map(row).join('')}</ul></details></section>`;
- $('#muc').onchange = e => { muChamp = e.target.value; muOpp = null; route(); };
- $('#muo').onchange = e => { muOpp = e.target.value; route(); };
+ <section class="band" style="padding-top:0"><h2>Your lanes on ${esc(champName(muChamp))}</h2>
+  <div class="tsum${muF ? ' on' : ''}" role="group" aria-label="Filter by result">${MF.map(([c, l, col]) => `<button class="tf" data-mf="${c}" style="--c:${col}" aria-pressed="${muF === c}"${mcnt(c) ? '' : ' disabled'}><b>${mcnt(c)}</b>${l}</button>`).join('')}</div>
+  <p class="tfnote">${muF ? `<span>Showing only <b style="color:${MF.find(t => t[0] === muF)[2]}">${MF.find(t => t[0] === muF)[1]}</b> lanes</span><button data-mf="">Show all</button>` : '<span>Opponents you faced twice or more, by class. Tap one for advice.</span>'}</p>
+  ${mgroups.map(([t, os, rec, once]) => `<h2 class="tgh">${esc(t)}<span class="tgc"><i style="--c:${rec.w >= rec.n - rec.w ? 'var(--blue)' : 'var(--red)'}">${rec.w}–${rec.n - rec.w}</i></span></h2>
+   ${os.length ? `<ul class="mlist">${os.map(row).join('')}</ul>` : ''}${once && !muF ? `<p class="cfew" style="margin-top:6px">Once each: ${once}</p>` : ''}`).join('') || '<p class="muted">No lanes match.</p>'}
+ </section>`;
+ app.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { const v = b.dataset.mf || null; muF = muF === v ? null : v; const y = scrollY; route(); scrollTo(0, y); });
  app.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { muOpp = b.dataset.opp; route(); scrollTo({top: 0, behavior: 'smooth'}); });
 }
 
@@ -1345,7 +1385,7 @@ function route() {
 addEventListener('hashchange', route);
 
 // Swipe left/right anywhere (except on charts and form controls) to move between tabs.
-const TABS = ['overview', 'last', 'goals', 'builds', 'trends', 'matches'];
+const TABS = ['overview', 'goals', 'trends', 'builds', 'matches', 'last'];
 let slideDir = 0, swipe = null;
 document.addEventListener('touchstart', e => {
  const t = e.touches[0];
