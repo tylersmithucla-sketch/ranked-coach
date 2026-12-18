@@ -53,7 +53,7 @@ a{color:var(--blue)}
 .champ{margin:0 0 0 auto;white-space:nowrap;font-size:13px;color:var(--ink2);background:#060a14b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .champ b{color:var(--ink);font-weight:600}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(calc(env(safe-area-inset-bottom) - 16px),10px)}
-.tabbar div{max-width:760px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(6,1fr)}
+.tabbar div{max-width:760px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(8,1fr)}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:500}
 .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current]{color:var(--ink)}
@@ -159,6 +159,8 @@ body.nohero{padding-top:var(--sat)}
 .goal .gs{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
 .goal .gs b{font:700 30px/1 Saira,sans-serif}.goal .gs b.on{color:var(--blue)}
 .goal .gs{gap:6px}.goal .gs span{font-size:12px;color:var(--ink2)}
+.gwk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gwh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink2)}.gwh b{color:var(--ink);font-size:14px}.gwh .on{color:var(--blue);font-weight:600}
+.gwk ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.gwk li a{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.gwk li a span:not(.sr){flex:1;color:var(--ink2)}.gwk li a i{font-style:normal;font-weight:700;width:18px;text-align:center}.gwk li a.met i{color:var(--blue)}.gwk li a.miss i{color:var(--red)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
 .gdots a.met{background:var(--blue)}
@@ -309,6 +311,15 @@ table.tight td:first-child{white-space:normal}table.tight th,table.tight td{padd
 .meters .mbar{margin-top:4px;height:6px;background:var(--bg2);border-radius:3px;position:relative}
 .meters .mbar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}
 .meters .mbar s{position:absolute;left:66.67%;top:-3px;bottom:-3px;width:2px;border-radius:1px;background:var(--ink)}
+.pn{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:10px}
+.pn li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;font-size:15px;line-height:1.45}.pn li svg{width:20px;height:20px;margin-top:2px}.pn li span{color:var(--ink2);display:block}
+.pc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.pc>summary{cursor:pointer;list-style:none;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-weight:600;font-size:16px}.pc>summary::-webkit-details-marker{display:none}
+.pc>summary .tg{font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:0 7px;line-height:18px;color:var(--ink2)}
+.pc>summary .tg.up{color:var(--blue);border-color:var(--blue)}.pc>summary .tg.dn{color:var(--red);border-color:var(--red)}.pc>summary .tg.me{color:var(--warn);border-color:var(--warn)}
+.pc .ctx{margin:8px 0;color:var(--ink2);font-size:14px;line-height:1.5}.pc h4{margin:10px 0 4px;font-size:13px;color:var(--ink2);font-weight:600}
+.pc ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;font-size:14px}.pc li .o{color:var(--ink2)}.pc li .n{font-weight:600}.pc li .n.up{color:var(--blue)}.pc li .n.dn{color:var(--red)}
+.pc .why{margin:8px 0 0;font-size:14px;color:var(--ink)}
 .stand+.stand{margin-top:14px}
 .form .fv{display:flex;gap:12px;align-items:flex-start;margin:10px 0 12px}
 .form .arw{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:16px;background:#ffffff10}
@@ -368,7 +379,7 @@ main.wrap{padding-top:4px}
 .km p{margin:3px 0 6px;font-size:14px;color:var(--ink2)}
 .sw{font-size:12px;border-radius:999px;padding:1px 8px;border:1px solid var(--line)}.sw.up{color:var(--blue)}.sw.dn{color:var(--red)}
 .mom{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.mom li{display:flex;gap:8px;align-items:baseline;font-size:14px}.mom svg{width:14px;height:14px;flex:none;transform:translateY(2px)}.mt2{font-size:12px;color:var(--ink2);min-width:3em;font-variant-numeric:tabular-nums}
-.tabbar a{font-size:11px}
+.tabbar a{font-size:9.5px}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -393,10 +404,12 @@ main.wrap{padding-top:4px}
 </div></header>
 <nav class="tabbar" aria-label="Sections"><div>
  <a href="#overview" data-v="overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 8l4 3-1.5 5h-5L8 11z"/></svg>Summary</a>
+ <a href="#pregame" data-v="pregame"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>Pre-game</a>
  <a href="#goals" data-v="goals"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/></svg>Goals</a>
  <a href="#trends" data-v="trends"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17l6-6 4 4 8-8M15 7h6v6"/></svg>Trends</a>
  <a href="#builds" data-v="builds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Builds</a>
  <a href="#matches" data-v="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Matchups</a>
+ <a href="#patch" data-v="patch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Patch</a>
  <a href="#last" data-v="last"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Last game</a>
 </div></nav>
 <main id="app" class="wrap"><p class="empty">Loading your games…</p></main>
@@ -447,7 +460,17 @@ function goalCard(view, games) {
  return `<div class="goal"><div class="gh"><span>Your goal</span><a href="#trends">Change</a></div>
   <h2>${esc(GOAL_TEXT[key](row.goal))}</h2>
   <div class="gr"><div class="gs"><b class="${ok(avg) ? 'on' : ''}">${FMT[row.fmt](avg)}</b><span>last ${vals.length} avg</span></div>
-   <div class="gdots" aria-label="Last ${vals.length} games, oldest first">${vals.map(x => `<a href="#game-${esc(gameNum(x.g.id))}" class="${ok(x.v) ? 'met' : 'miss'}" aria-label="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}" title="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}"></a>`).join('')}<span class="gc">${hit}/${vals.length}</span></div></div></div>`;
+   <div class="gdots" aria-label="Last ${vals.length} games, oldest first">${vals.map(x => `<a href="#game-${esc(gameNum(x.g.id))}" class="${ok(x.v) ? 'met' : 'miss'}" aria-label="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}" title="${esc(x.g.champion)} ${day(x.g.start)}: ${esc(FMT[row.fmt](x.v))}"></a>`).join('')}<span class="gc">${hit}/${vals.length}</span></div></div>${weekHTML(games, key, row, ok)}</div>`;
+}
+// This week's games (Monday on) against the goal, newest first: pass or miss for each game.
+function weekHTML(games, key, row, ok) {
+ const mon = new Date(); mon.setHours(0, 0, 0, 0); mon.setDate(mon.getDate() - ((mon.getDay() + 6) % 7));
+ const wk = games.filter(g => g[key] != null && new Date(g.start) >= mon);
+ const label = 'Week of ' + mon.toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+ if (!wk.length) return `<div class="gwk"><div class="gwh"><b>${label}</b><span>no games yet</span></div><p class="cap">Play a ranked game and it is scored against this goal here.</p></div>`;
+ const hit = wk.filter(g => ok(g[key])).length;
+ return `<div class="gwk"><div class="gwh"><b>${label}</b><span class="${hit * 2 >= wk.length ? 'on' : ''}">${hit} of ${wk.length} met</span></div>
+  <ul>${wk.map(g => `<li><a href="#game-${esc(gameNum(g.id))}" class="${ok(g[key]) ? 'met' : 'miss'}"><i aria-hidden="true">${ok(g[key]) ? '✓' : '✗'}</i><span>${esc(champName(g.champion))} · ${day(g.start)} · ${g.win ? 'W' : 'L'}</span><b>${esc(FMT[row.fmt](g[key]))}</b><span class="sr">${ok(g[key]) ? 'met the goal' : 'missed the goal'}</span></a></li>`).join('')}</ul></div>`;
 }
 const FMT = {pct: v => pct(v), '1': v => (+v).toFixed(1), '2': v => (+v).toFixed(2), '0': v => Math.round(v), signed: v => signed(v)};
 const wrBars = rows => `<ul class="bars">${rows.map(r => `<li><span>${esc(r.label)}</span><span class="tr"><i style="width:${Math.round(r.wr * 100)}%"></i></span><span class="v"><b>${pct(r.wr)}</b> · ${r.games} games</span></li>`).join('')}</ul>`;
@@ -601,7 +624,7 @@ function standCard(view, S) {
  return `<div class="stand"><div class="sh"><h2>Where you're at</h2><span>last ${s.games} games${champ === 'ALL' ? '' : ' on ' + esc(champName(champ))}${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}</span></div>
   <ul class="meters">${S.map(x => `<li><span class="ml">${esc(x.l)}${x.goal ? '<em>Goal</em>' : ''}</span><span class="mv"><b style="color:${x.col}">${x.f(x.v)}</b> / ${x.down ? '≤ ' : ''}${x.f(x.t)}</span>
    <span class="mbar"><i style="width:${(Math.min(x.score, 1.5) / 1.5 * 100).toFixed(1)}%;background:${x.col}"></i><s></s></span></li>`).join('')}</ul>
-  <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: Emerald mark</span></div></div>`;
+  <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: ${D.targetSource && D.targetSource[role === 'ALL' ? D.mainRole : role] ? 'Emerald–Diamond average' : 'Emerald mark'}</span></div></div>`;
 }
 
 // Where you're headed: judged by how you played against the enemy in your role, not by wins,
@@ -725,7 +748,7 @@ function setupCard(games) {
  const marks = [T.cspm ? ['CS / min', T.cspm.toFixed(1)] : null, ['Vision / min', (+T.vis).toFixed(2)], ['Deaths', '≤ ' + (+T.deaths).toFixed(1)], ['Kill part.', pct(T.kp)]].filter(Boolean);
  return `<div class="stand carry"><div class="sh"><h2>New territory</h2><span>${n ? `${w}–${n - w} so far` : 'no games yet'}</span></div>
   <p class="lh"><b>${n ? `${n} game${n > 1 ? 's' : ''}` : 'No games'}${setupName() ? ' on ' + setupName() : ''}.</b> Until you have ${THIN}, these pages show what carries over from your ${esc(roleName(D.mainRole))} games.</p>
-  <h3 class="kh">Emerald marks${role === 'ALL' ? '' : ' for ' + esc(roleName(role))}</h3>
+  <h3 class="kh">${D.targetSource && D.targetSource[tRole()] ? 'Emerald–Diamond averages' : 'Emerald marks'}${role === 'ALL' ? '' : ' for ' + esc(roleName(role))}</h3>
   <div class="marks">${marks.map(([l, v]) => `<span><small>${l}</small><b>${v}</b></span>`).join('')}</div>
   ${role !== 'ALL' && ROLE_TIPS[role] ? `<div class="rec work">${ICON.target}<div><b>Playing ${esc(roleName(role))}</b><p>${esc(ROLE_TIPS[role])}</p></div></div>` : ''}
   ${tag && CLASS_TIPS[tag] ? `<div class="rec work">${ICON.target}<div><b>Playing ${esc(champName(champ))} (${esc(tag.toLowerCase())})</b><p>${esc(CLASS_TIPS[tag])}</p></div></div>` : ''}</div>`;
@@ -812,6 +835,13 @@ function climbImpact(n, games, view) {
  const wr = a => a.filter(g => g.win).length / a.length;
  return {v: Math.max(0, wr(hit) - wr(miss)) * miss.length / games.length, hit: wr(hit), miss: wr(miss), nMiss: miss.length};
 }
+// Causes of death that repeat across your games. One-off causes are left out on purpose.
+function deathPatternsHTML() {
+ const ps = D.deathPatterns || [];
+ if (!ps.length) return '';
+ return `<div class="stand dpat"><div class="sh"><h2>Why you die</h2><span>repeated causes only</span></div>
+  ${ps.map(p => `<div class="rec work">${ICON.target}<div><b>${esc(p.label)}</b><p>${p.deaths} deaths in ${p.games} of your ${p.of} games (${pct(p.share)} of all your deaths). ${esc(p.fix)}</p></div></div>`).join('')}</div>`;
+}
 function goals() {
  if (isThin()) return thinGoals();
  const games = pool(), view = curView();
@@ -854,6 +884,7 @@ function goals() {
  app.innerHTML = `<section class="band first">
   <h1 class="vh">Goals</h1>
   <div class="plan">${goalCard(view, games)}</div>
+  ${deathPatternsHTML()}
   <div class="tsum${gFilter ? ' on' : ''}" role="group" aria-label="Filter by status">${GF.map(([c, l, col]) => { const k = cnt(c); return `<button class="tf" data-gf="${c}" style="--c:${col}" aria-pressed="${gFilter === c}"${k ? '' : ' disabled'}><b>${k}</b>${l}</button>`; }).join('')}</div>
   <p class="tfnote">${gFilter ? `<span>Showing only <b style="color:${GF.find(t => t[0] === gFilter)[2]}">${GF.find(t => t[0] === gFilter)[1]}</b></span><button data-gf="">Show all</button>` : '<span>Biggest climb first: +% is the win rate you could gain. Tap a card for details.</span>'}</p>
   ${groups.filter(([, ns]) => shown(ns).length).map(([g, ns]) => `<h2 class="tgh">${esc(g)}${gFilter ? '' : counts(ns)}</h2><ul class="tlist">${shown(ns).map(card).join('')}</ul>`).join('') || '<p class="muted">Play a few more games in this role for notes.</p>'}
@@ -1104,9 +1135,11 @@ function crowdPick(cr, mine, min) {
 }
 function slotCompare(title, rows, kind, name, min, cr = []) {
  if (!rows.length && !cr.length) return '';
- const j = judge(rows, cr, min), {ok, few, most, best} = j;
+ const j = judge(rows, cr, min), {ok, few, most} = j;
  let v = [j.v[0], named(j.v[1], name)];
- const row = r => { const tag = r === most ? '<i class="tag">usual</i>' : best && r === best && ok.length > 1 ? '<i class="tag b">best</i>' : '';
+ // Only badge "best" on the option the verdict recommends, so the tag never contradicts it.
+ const pick = j.swap && j.swap.to;
+ const row = r => { const tag = r === most ? '<i class="tag">usual</i>' : pick && r === pick ? '<i class="tag b">best</i>' : '';
   return `<li>${ico(kind, r.k, name(r.k), 'sm')}<span class="cn"><span>${esc(name(r.k))}</span><small>${tag}${r.n} games</small></span>
   <span class="cb"><i style="width:${(r.wr * 100).toFixed(0)}%;background:${wrCol(r.wr)}"></i><s></s></span><b style="color:${wrCol(r.wr)}">${pct(r.wr)}</b></li>`; };
  if (!rows.length) v = cr.length ? ['flat', `Most built: ${esc(name(cr[0].k))}`] : v;
@@ -1177,6 +1210,7 @@ function builds() {
 }
 
 /* ---------- Matchups: pick your champion and who you face ---------- */
+const MU_MIN = 4;  // games against one opponent before the app gives advice from your own results
 const TIPS = {
  Assassin: {t: 'Their damage comes in one burst', p: 'Stand behind your wave and save your crowd control for when they jump in. From level 6, assume they can kill you below about 60% health.', ap: "Buy Seeker's Armguard early and finish Zhonya's Hourglass second if they get ahead.", ad: "Buy armor early: Death's Dance or Guardian Angel if they get ahead."},
  Mage: {t: 'Trade when their main spell is down', p: 'Mages lose most of their threat while their main skillshot or burst is on cooldown. Step up right after they use it, and stay out of line with your minions.', ap: "If they burst you, buy Mercury's Treads or an early Banshee's Veil.", ad: "If they burst you, buy Mercury's Treads or Maw of Malmortius."},
@@ -1194,7 +1228,7 @@ function matchAdvice(you, opp, gs) {
  const jg = early.filter(({d, g}) => { const j = g.teams[1].find(p => p.role === 'JUNGLE'); return j && d.by.includes(j.champion); }).length;
  const avg = (f) => { const v = gs.map(f).filter(x => x != null); return v.length ? v.reduce((a, x) => a + x, 0) / v.length : null; };
  const cs10 = avg(g => g.csDiff10), gd15 = avg(g => g.goldDiff15), w = gs.filter(g => g.win).length;
- if (gs.length) {
+ if (gs.length >= MU_MIN) {
   if (solo >= 2 && solo >= early.length / 2) out.push({kind: 'work', title: `respect ${opp}'s kill pressure`, text: `${solo} of your ${early.length} deaths before 14 min in this lane were to ${esc(opp)} alone. Trade only when their key spell is down, and keep the wave near your tower until you're ahead.`});
   if (jg >= 2 && jg >= gs.length) out.push({kind: 'work', title: 'track their jungler', text: `${jg} of your early deaths in ${gs.length} game${gs.length > 1 ? 's' : ''} here involved the enemy jungler. Ward river by 3:00 and back off when the jungler hasn't shown for a while.`});
   if (cs10 != null && cs10 <= -5) out.push({kind: 'work', title: 'hold CS in this lane', text: `You're ${signed(Math.round(cs10))} CS at 10 min against ${esc(opp)}. Give up the trade, not the wave: last-hit first and let them push into your tower.`});
@@ -1235,6 +1269,7 @@ function matches() {
    ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
     <div class="mgames">${gs.slice(0, 3).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
     : `<p class="muted" style="margin:6px 0 0">No games against ${esc(muOpp)} on ${esc(muChamp)} yet. Here's what to expect from a ${esc((tagOf(muOpp) || 'champion').toLowerCase())}.</p>`}
+   ${gs.length && gs.length < MU_MIN ? `<p class="cap" style="margin:10px 0 0">${gs.length} game${gs.length > 1 ? 's' : ''} so far. Advice from your own results starts at ${MU_MIN}.</p>` : ''}
    ${A.out.map(r => recHTML(r).replace('<b>Try:', r.gen ? `<b>${esc(tagOf(muOpp))}s:` : '<b>Try:')).join('')}
 </div>` : ''}
  </section>
@@ -1246,6 +1281,39 @@ function matches() {
  </section>`;
  app.querySelectorAll('[data-mf]').forEach(b => b.onclick = () => { const v = b.dataset.mf || null; muF = muF === v ? null : v; const y = scrollY; route(); scrollTo(0, y); });
  app.querySelectorAll('[data-opp]').forEach(b => b.onclick = () => { muOpp = b.dataset.opp; route(); scrollTo({top: 0, behavior: 'smooth'}); });
+}
+
+/* ---------- Pre-game: pick who you face, get the record and one thing to do ---------- */
+let pgChamp = null, pgOpp = null;
+function pregame() {
+ const all = D.games.filter(g => !g.remake && (role === 'ALL' || g.role === role));
+ if (!all.length) { app.innerHTML = '<div class="band first"><p class="empty">No games in this role yet.</p></div>'; return; }
+ const ls = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+ const champs = champsIn(all).map(c => c[0]);
+ if (!pgChamp) pgChamp = ls('coach-pg-champ');
+ if (!champs.includes(pgChamp)) pgChamp = champ !== 'ALL' && champs.includes(champ) ? champ : champs[0];
+ if (!pgOpp) pgOpp = ls('coach-pg-opp');
+ const names = Object.values(D.champInfo).map(c => c.name).sort();
+ const idOf = n => Object.keys(D.champInfo).find(k => D.champInfo[k].name === n) || n;
+ const gs = all.filter(g => g.champion === pgChamp && g.opponent === pgOpp);
+ const A = pgOpp ? matchAdvice(pgChamp, pgOpp, gs) : null;
+ // One tip: your own pattern first, a generic class tip otherwise.
+ const tip = A && (A.out.find(r => !r.gen) || A.out[0]);
+ app.innerHTML = `<section class="band first"><h1>Pre-game</h1>
+  <p class="sub">Pick your champion and who you're facing.</p>
+  <div class="pick"><label><span>You</span><select id="pgc">${champs.map(c => `<option value="${esc(c)}"${c === pgChamp ? ' selected' : ''}>${esc(champName(c))}</option>`).join('')}</select></label>
+   <label><span>vs</span><select id="pgo"><option value="">Pick an opponent</option>${names.map(n => `<option value="${esc(idOf(n))}"${idOf(n) === pgOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
+  ${A ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(champName(pgChamp))} vs ${esc(champName(pgOpp))}</h2><span>${esc(tagOf(pgOpp) || '')}</span></div>
+   ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}</div>`
+    : `<p class="muted" style="margin:6px 0 0">No games against ${esc(champName(pgOpp))} on ${esc(champName(pgChamp))} yet.</p>`}
+   ${gs.length && gs.length < MU_MIN ? `<p class="cap" style="margin:10px 0 0">${gs.length} game${gs.length > 1 ? 's' : ''} so far. Advice from your own results starts at ${MU_MIN}.</p>` : ''}
+   ${tip ? recHTML(tip).replace('<b>Try:', tip.gen ? `<b>${esc(tagOf(pgOpp))}s:` : '<b>Try:') : ''}
+   <p style="margin-top:12px"><a href="#matches" id="pgfull">Full matchup and your other lanes →</a></p></div>` : '<p class="muted" style="margin-top:12px">Choose an opponent to see your record and one thing to do in lane.</p>'}
+ </section>`;
+ const save = () => { try { localStorage.setItem('coach-pg-champ', pgChamp); localStorage.setItem('coach-pg-opp', pgOpp || ''); } catch (e) {} };
+ $('#pgc').onchange = ev => { pgChamp = ev.target.value; save(); route(); };
+ $('#pgo').onchange = ev => { pgOpp = ev.target.value || null; save(); route(); };
+ const f = $('#pgfull'); if (f) f.onclick = () => { muChamp = pgChamp; muOpp = pgOpp; };
 }
 
 /* ---------- Last game: the decisions that swung your most recent ranked game ---------- */
@@ -1345,8 +1413,8 @@ function game(num) {
  <section class="band" style="padding-top:0"><div class="grid2">
   <div><h2>Deaths and takedowns</h2><div class="mapbox" id="map"><svg role="img" aria-label="Map of this game's deaths and takedowns"></svg></div>
    <div class="legend"><span><i style="background:var(--red)"></i>Your deaths (numbered)</span><span><i style="background:var(--blue)"></i>Your kills and assists</span></div></div>
-  <div><h2>${g.deaths.length} deaths</h2>${g.deaths.length ? `<div class="scroll"><table class="stack dth"><thead><tr><th>#</th><th class="n">Time</th><th>Where</th><th>Killed by</th><th>Then</th></tr></thead><tbody>
-   ${g.deaths.map((d, i) => `<tr><td><b>${i + 1}</b></td><td class="n">${mmss(d.t)}</td><td>${esc(where(d))}</td><td style="white-space:normal">${esc(d.by.join(', ') || d.killer)}</td><td style="white-space:normal">${[d.objLost && `Enemy took ${esc(d.objLost)}`, d.shutdown && `${d.shutdown}g shutdown`].filter(Boolean).join('; ') || '—'}</td></tr>`).join('')}
+  <div><h2>${g.deaths.length} deaths</h2>${g.deaths.length ? `<div class="scroll"><table class="stack dth"><thead><tr><th>#</th><th class="n">Time</th><th>Where</th><th>Killed by</th><th>Pattern</th><th>Then</th></tr></thead><tbody>
+   ${g.deaths.map((d, i) => `<tr><td><b>${i + 1}</b></td><td class="n">${mmss(d.t)}</td><td>${esc(where(d))}</td><td style="white-space:normal">${esc(d.by.join(', ') || d.killer)}</td><td style="white-space:normal">${esc(((D.deathPatterns || []).find(p => p.key === d.cause) || {}).label || '—')}</td><td style="white-space:normal">${[d.objLost && `Enemy took ${esc(d.objLost)}`, d.shutdown && `${d.shutdown}g shutdown`].filter(Boolean).join('; ') || '—'}</td></tr>`).join('')}
    </tbody></table></div>` : '<p class="muted">No deaths this game.</p>'}
    <h3 style="margin-top:28px">Objectives</h3><div class="objs" style="margin-top:10px">${g.objectives.filter(o => o.type !== 'Tower').map(o => `<span class="obj"><i style="background:${o.ours ? 'var(--blue)' : 'var(--red)'}"></i><b>${mmss(o.t)}</b>${esc(o.type)} · ${o.ours ? 'your team' : 'enemy'}</span>`).join('') || '<span class="muted">None</span>'}</div>
    <p class="cap">Towers: your team took ${g.objectives.filter(o => o.type === 'Tower' && o.ours).length}, the enemy took ${g.objectives.filter(o => o.type === 'Tower' && !o.ours).length}.</p></div>
@@ -1368,24 +1436,80 @@ function game(num) {
  drawMap($('#map'), pts);
 }
 
+// Patch tab: the newest patch notes, with the changes that touch your champions, opponents and items first.
+const normN = s => String(s || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+function patchView() {
+ const P = D.patch;
+ if (!P) { app.innerHTML = `<section class="band first"><h1>Patch notes</h1><p class="empty">No patch notes yet. They download with the next daily refresh.</p></section>`; return; }
+ const sec = t => (P.sections.find(s => s.title.toLowerCase() === t) || {entries: [], text: []});
+ const real = D.games.filter(g => !g.remake);
+ // Champion display name (as in the notes) -> what you did with or against them.
+ const byName = {};
+ Object.keys(D.champInfo || {}).forEach(id => { byName[normN(D.champInfo[id].name)] = id; byName[normN(id)] = id; });
+ const idOf = n => byName[normN(n)] || n;
+ const mine = {}, vs = {}, built = {};
+ real.forEach(g => {
+  mine[g.champion] = (mine[g.champion] || 0) + 1;
+  if (g.opponent) { const v = vs[g.opponent] || (vs[g.opponent] = {n: 0, w: 0}); v.n++; if (g.win) v.w++; }
+  (g.build || []).forEach(b => built[b.id] = (built[b.id] || 0) + 1);
+ });
+ const itemIdByName = {}; Object.keys(D.items || {}).forEach(i => itemIdByName[normN(D.items[i].name)] = i);
+ const score = e => { const ch = e.groups.flatMap(g => g.changes).filter(c => c.dir); const s = ch.reduce((a, c) => a + c.dir, 0);
+  return {s, buff: ch.filter(c => c.dir > 0).length, nerf: ch.filter(c => c.dir < 0).length, verdict: !ch.length ? 'Changed' : s > 0 && !ch.some(c => c.dir < 0) ? 'Buffed' : s < 0 && !ch.some(c => c.dir > 0) ? 'Nerfed' : s > 0 ? 'Mostly buffed' : s < 0 ? 'Mostly nerfed' : 'Mixed'}; };
+ const cls = v => /buff/i.test(v) ? 'up' : /nerf/i.test(v) ? 'dn' : '';
+ const champs = sec('champions').entries.map(e => { const id = idOf(e.name), r = score(e);
+  return {...e, id, ...r, my: mine[id] || 0, vs: vs[id] || null}; });
+ const items = sec('items').entries.map(e => { const id = itemIdByName[normN(e.name)], r = score(e); return {...e, id, ...r, built: id ? built[id] || 0 : 0}; });
+ const yours = champs.filter(c => c.my).sort((a, b) => b.my - a.my);
+ const faced = champs.filter(c => c.vs && !c.my).sort((a, b) => b.vs.n - a.vs.n);
+ const yourItems = items.filter(i => i.built);
+ const advice = (c, own) => own
+  ? (/buff/i.test(c.verdict) && !/nerf/i.test(c.verdict) ? 'Stronger this patch: play it more, and expect it to be picked and banned more.' : /nerf/i.test(c.verdict) ? 'Weaker this patch: expect a small drop in win rate, so be more careful with the same builds and timings.' : 'Mixed changes: check each line below before you change your build.')
+  : (/buff/i.test(c.verdict) && !/nerf/i.test(c.verdict) ? 'Stronger now, so respect their key spell and avoid trading when it is up.' : /nerf/i.test(c.verdict) ? 'Weaker now, so this matchup should be a little easier than your record.' : 'Mixed changes: read the details before you adjust your lane plan.');
+ const tag = c => `<span class="tg ${cls(c.verdict)}">${esc(c.verdict)}</span>`;
+ const note = [];
+ yours.forEach(c => note.push([cls(c.verdict) === 'dn' ? 'warning' : cls(c.verdict) === 'up' ? 'up' : 'target', `<b>${esc(c.name)} ${esc(c.verdict.toLowerCase())}</b> <span>You played them ${c.my} time${c.my > 1 ? 's' : ''}. ${advice(c, true)}</span>`]));
+ faced.slice(0, 4).forEach(c => note.push([cls(c.verdict) === 'up' ? 'warning' : cls(c.verdict) === 'dn' ? 'good' : 'target', `<b>${esc(c.name)} ${esc(c.verdict.toLowerCase())}</b> <span>You have faced them ${c.vs.n} time${c.vs.n > 1 ? 's' : ''} in lane (${c.vs.w}–${c.vs.n - c.vs.w}). ${advice(c, false)}</span>`]));
+ yourItems.forEach(i => note.push([cls(i.verdict) === 'dn' ? 'warning' : 'up', `<b>${esc(i.name)} ${esc(i.verdict.toLowerCase())}</b> <span>You bought it in ${i.built} of your ${real.length} games.</span>`]));
+ if (!yours.length) note.push(['good', `<b>No changes to your champions</b> <span>${Object.keys(mine).slice(0, 4).map(champName).join(', ')} are unchanged, so your current builds still apply.</span>`]);
+ const txt = s => sec(s).text.join(' ');
+ const season = P.sections.find(s => /season end/i.test(s.title));
+ if (season) note.push(['warning', `<b>Ranked season ends soon</b> <span>${esc((season.text[0] || '').split('. ')[0] + '.')}</span>`]);
+ const ent = c => `<details class="pc"${c.my || c.vs || c.built ? ' open' : ''}><summary>${esc(c.name)} ${tag(c)}${c.my ? `<span class="tg me">You play · ${c.my}</span>` : ''}${c.vs ? `<span class="tg me">Faced ${c.vs.n}× · ${c.vs.w}–${c.vs.n - c.vs.w}</span>` : ''}${c.built ? `<span class="tg me">You build · ${c.built}×</span>` : ''}</summary>
+  ${c.context ? `<p class="ctx">${esc(c.context)}</p>` : ''}
+  ${c.groups.map(g => `${g.title ? `<h4>${esc(g.title)}</h4>` : ''}<ul>${g.changes.map(x => x.old != null
+   ? `<li><b>${esc(x.label)}</b>: <span class="o">${esc(x.old)}</span> → <span class="n ${x.dir > 0 ? 'up' : x.dir < 0 ? 'dn' : ''}">${esc(x.new)}</span></li>`
+   : `<li>${x.new ? '<b>New</b> ' : ''}${x.label ? `<b>${esc(x.label)}</b>: ` : ''}${esc(x.text)}</li>`).join('')}</ul>`).join('')}</details>`;
+ const others = champs.filter(c => !c.my && !c.vs);
+ const date = P.date ? new Date(P.date).toLocaleDateString(undefined, {month: 'long', day: 'numeric', year: 'numeric'}) : '';
+ const bugs = (P.sections.find(s => /bugfix/i.test(s.title)) || {text: []}).text;
+ app.innerHTML = `<section class="band first"><h1>Patch ${esc(P.version)}</h1><p class="sub">${esc(date)} · <a href="${esc(P.url)}" target="_blank" rel="noopener">Official notes</a>. Summoner's Rift changes only; blue is a buff, red is a nerf.</p>
+  <div class="stand" style="margin-top:14px"><div class="sh"><h2>What to take note of</h2><span>from your ${real.length} games</span></div><ul class="pn">${note.map(([k, h]) => `<li>${ICON[k] || ICON.target}<div>${h}</div></li>`).join('')}</ul></div></section>
+  ${yours.length || faced.length || yourItems.length ? `<section class="band"><h2>Changes that touch you</h2>${[...yours, ...faced, ...yourItems].map(ent).join('')}</section>` : ''}
+  <section class="band"><h2>Other champion changes</h2><p class="sub">Worth a look when one of these shows up in champion select.</p>${others.map(ent).join('') || '<p class="muted">None.</p>'}</section>
+  ${items.length > yourItems.length ? `<section class="band"><h2>Other item changes</h2>${items.filter(i => !i.built).map(ent).join('')}</section>` : ''}
+  ${bugs.length ? `<section class="band"><h2>Bug fixes and quality of life</h2><ul class="pn">${bugs.map(b => `<li>${ICON.target}<span>${esc(b)}</span></li>`).join('')}</ul></section>` : ''}`;
+}
+
 let lastView = '';
 function route() {
  observers.forEach(o => o.disconnect()); observers = []; hideTip();
  if (!D) return;
- const h = location.hash.slice(1), v = h.startsWith('game-') ? 'game' : ['matches', 'builds', 'trends', 'goals', 'last'].includes(h) ? h : 'overview';
+ const h = location.hash.slice(1), v = h.startsWith('game-') ? 'game' : ['pregame', 'matches', 'builds', 'trends', 'goals', 'patch', 'last'].includes(h) ? h : 'overview';
  document.querySelectorAll('.tabbar a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
- if (v === 'game') game(h.slice(5)); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'last') lastGame(); else overview();
+ if (v === 'game') game(h.slice(5)); else if (v === 'pregame') pregame(); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'patch') patchView(); else if (v === 'last') lastGame(); else overview();
  if (h !== lastView) scrollTo(0, 0);
  lastView = h;
  $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
  document.body.classList.toggle('nohero', v !== 'overview'); sbarUpdate();
  if (slideDir) { app.classList.remove('sl', 'sr'); void app.offsetWidth; app.classList.add(slideDir > 0 ? 'sl' : 'sr'); slideDir = 0; }
+ if (D.generated) app.insertAdjacentHTML('beforeend', `<p class="cap upd" style="text-align:center;margin:24px 0 8px">Updated ${new Date(D.generated).toLocaleDateString(undefined, {month: 'short', day: 'numeric', year: 'numeric'})}</p>`);
  app.querySelectorAll('table.stack td').forEach(td => { if (td.textContent.trim() === '—') td.classList.add('empty'); });
 }
 addEventListener('hashchange', route);
 
 // Swipe left/right anywhere (except on charts and form controls) to move between tabs.
-const TABS = ['overview', 'goals', 'trends', 'builds', 'matches', 'last'];
+const TABS = ['overview', 'pregame', 'goals', 'trends', 'builds', 'matches', 'patch', 'last'];
 let slideDir = 0, swipe = null;
 document.addEventListener('touchstart', e => {
  const t = e.touches[0];
@@ -1472,7 +1596,7 @@ function show(d, src) {
  D = d; SRC = src;
  $('#hero').hidden = false; document.querySelector('.tabbar').hidden = false;
  $('#disconnect').hidden = src !== 'github';
- $('#snapnote').textContent = src === 'github' ? 'Updates daily at 5:50 am Pacific. Ask Claude for an update after a game.' : $('#snapnote').textContent;
+ $('#snapnote').textContent = src === 'github' ? 'Updated ' + (D.generated ? new Date(D.generated).toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + '. ' : '') + 'Refreshes daily at 5:50 am Pacific.' : $('#snapnote').textContent;
  try { const saved = localStorage.getItem('coach-role'); role = saved && (saved === 'ALL' || ROLES.includes(saved)) ? saved : (D.mainRole || 'ALL'); const c = localStorage.getItem('coach-champ'); champ = c && (c === 'ALL' || D.champInfo[c]) ? c : 'ALL'; } catch (e) { role = D.mainRole || 'ALL'; }
  header(); route();
 }
