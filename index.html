@@ -175,6 +175,12 @@ body.nohero{padding-top:var(--sat)}
 .nm-chmp summary{gap:12px;min-height:64px}.nm-chmp .nm-name{flex:1;min-width:0;display:grid;gap:2px}.nm-chmp .nm-name b{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm-chmp .nm-name small{font-size:13px}.nm-chmp .nm-side{display:grid;gap:4px;justify-items:end;min-width:72px}.nm-chmp .nm-side b{flex:none;font:700 18px/1 Saira,sans-serif}.nm-bar{width:72px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.nm-bar i{display:block;height:100%;background:var(--blue)}
 .nm-sort{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto}.nm-sort button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink2);font:500 14px Inter,sans-serif;cursor:pointer}.nm-sort button[aria-pressed="true"]{color:var(--ink);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
 .nm-empty{color:var(--ink2);font-size:14px;margin:8px 0 0}
+.nm-rec{display:grid;gap:8px;padding:12px;background:var(--panel);border:1px solid var(--line);border-radius:12px}.nm-rec+.nm-rec{margin-top:10px}.nm-rec .top{display:flex;gap:12px;align-items:center}.nm-rec h3{margin:0;font:700 20px/1.1 Saira,sans-serif}.nm-rec .why{margin:0;font-size:14px;color:var(--ink2);line-height:1.45}
+.nm-kind{font:700 11px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}.nm-sh{display:flex;justify-content:space-between;align-items:center;gap:10px}.nm-sh h2{margin:0}
+.nm-mix{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.nm-mix li{display:grid;grid-template-columns:84px 1fr 96px;gap:10px;align-items:center;font-size:14px}.nm-mix .nm-bar{width:100%;height:8px}.nm-mix small{color:var(--ink2);text-align:right}
+.nm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.nm-tiles div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.nm-tiles b{font:700 22px/1.1 Saira,sans-serif}.nm-tiles small{color:var(--ink2)}
+.nm-weeks{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.nm-weeks div{flex:1;display:grid;gap:4px;justify-items:center;align-content:end;font-size:12px;color:var(--ink2)}.nm-weeks i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;opacity:.85}
+.nm-take{margin:10px 0 0;padding:0 0 0 18px;display:grid;gap:6px;font-size:15px}.cico.sm{width:22px;height:22px;border-radius:6px}
 .gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
 .gdots a.met{background:var(--blue)}
@@ -1326,35 +1332,53 @@ const cico = (name, cls = '') => { const src = (D.icons && D.icons.c && D.icons.
  return src ? `<img class="cico ${cls}" src="${src}" alt="" loading="lazy">` : `<span class="cico noico ${cls}" aria-hidden="true">${esc(champName(name).slice(0, 2))}</span>`; };
 let nmSort = 'played';
 /* ---------- Normals: just for fun. Never mixed into ranked numbers, targets or advice ---------- */
-let nmRoll = null;
+let nmShuffle = 0;
 function normalsView(part) {
  const N = D.normals;
  if (!N || !N.games) { app.innerHTML = '<section class="band first"><h1>Normals</h1><p class="sub">No normal games yet. Draft, Blind and Quickplay games show up here after the next update.</p></section>'; return; }
- const played = new Set(N.champions.map(c => c.champion));
  const crowdFor = c => Object.entries((D.crowd && D.crowd.champs) || {}).filter(([k]) => k.split('|')[0] === c).sort((a, b) => b[1].n - a[1].n)[0];
  const itemsRow = ids => `<span class="nm-items">${ids.map(i => ico('i', i, itemName(i), 'sm')).join('')}</span>`;
  const crowdLine = c => { const e = crowdFor(c); if (!e || !(e[1].items || []).length) return ''; return `<div>Higher ranks often build ${e[1].items.slice(0, 4).map(([i]) => esc(itemName(i))).join(', ')}.</div>`; };
- const names = Object.keys(D.champInfo);
- const fresh = names.filter(c => !played.has(c));
- const pool = fresh.length ? fresh : names;
- if (!nmRoll || !pool.includes(nmRoll)) nmRoll = pool[Math.floor(Math.random() * pool.length)];
- const tag = tagOf(nmRoll);
-const hl = N.highlights, kdaTxt = g => `${g.k}/${g.d}/${g.a}`, F = N.form || {games: 0, wins: 0, days: 14};
+ const head = `<h1>Normals</h1><p class="sub">Just for fun: Draft, Blind and Quickplay. None of this touches your ranked numbers or advice.</p>`;
+ const hl = N.highlights, F = N.form || {games: 0, wins: 0, days: 14};
  const cards = F.games >= 3 ? [
-  hl.kda && ['Best KDA', kdaTxt(hl.kda), `${champName(hl.kda.champion)} · ${day(hl.kda.start)}`],
+  hl.kda && ['Best KDA', `${hl.kda.k}/${hl.kda.d}/${hl.kda.a}`, `${champName(hl.kda.champion)} · ${day(hl.kda.start)}`],
   hl.kills && ['Most kills', hl.kills.k, `${champName(hl.kills.champion)} · ${day(hl.kills.start)}`],
   hl.damage && ['Most damage', hl.damage.dmg.toLocaleString(), `${champName(hl.damage.champion)} · ${day(hl.damage.start)}`],
   hl.streak >= 2 && ['Win streak', hl.streak, 'right now'],
   (hl.pentas || hl.quadras) && ['Multikills', `${hl.pentas} penta · ${hl.quadras} quad`, 'last two weeks'],
  ].filter(Boolean) : [];
- const head = `<h1>Normals</h1><p class="sub">Just for fun: Draft, Blind and Quickplay. None of this touches your ranked numbers or advice.</p>`;
-const overview = `<section class="band first">${head}
-  <div class="nm-hero"><span class="nm-chip">Last ${F.days} days: <b>${F.games}</b> game${F.games === 1 ? '' : 's'}${F.games ? ` · <b>${F.wins}–${F.games - F.wins}</b>` : ''}</span><span class="nm-chip">${N.champions.length} champions tried</span></div>
-  <div class="stand" style="margin-top:14px"><div class="sh"><h2>Try something new</h2><span>${fresh.length ? `${fresh.length} you haven't played` : 'you have played everyone'}</span></div>
-   <div class="nm-roll">${cico(nmRoll, 'big')}<div style="display:grid;gap:4px"><h3>${esc(champName(nmRoll))}</h3>${tag ? `<span class="nm-chip" style="justify-self:start">${esc(tag)}</span>` : ''}</div><button class="nm-btn" id="nmroll" style="margin-left:auto">Roll again</button></div>
-   <div class="nm-body" style="padding:8px 0 0">${crowdLine(nmRoll) || '<div>Pick it, build whatever sounds fun.</div>'}</div></div></section>
+ // Recommendations come with the data (one of each kind at a time; Shuffle moves to the next).
+ const REC_KIND = {fit: 'Fits how you play', branch: 'Branch out', wild: 'Wildcard'}, allRecs = N.recs || [];
+ const shown = ['fit', 'branch', 'wild'].map(k => { const l = allRecs.filter(r => r.kind === k); return l.length ? l[nmShuffle % l.length] : null; }).filter(Boolean);
+ const overview = `<section class="band first">${head}
+  <div class="nm-hero"><span class="nm-chip">Last ${F.days} days: <b>${F.games}</b> game${F.games === 1 ? '' : 's'}${F.games ? ` · <b>${F.wins}–${F.games - F.wins}</b>` : ''}</span><span class="nm-chip">${N.champions.length} champions tried</span></div></section>
+  <section class="band" style="padding-top:0"><div class="nm-sh"><h2>Try something new</h2>${shown.length ? '<button class="nm-btn" id="nmshuf" style="min-height:36px;padding:0 14px;font-size:14px">Shuffle</button>' : ''}</div>
+   ${shown.length ? shown.map(r => `<div class="nm-rec"><div class="top">${cico(r.champion, 'big')}<div style="display:grid;gap:3px;flex:1"><span class="nm-kind">${REC_KIND[r.kind]}</span><h3>${esc(champName(r.champion))}</h3></div>${r.tag ? `<span class="nm-chip">${esc(r.tag)}</span>` : ''}</div>
+     <p class="why">${esc(r.why)}</p>${r.items.length ? `<div class="nm-body" style="padding:0"><div>Higher ranks often build</div>${itemsRow(r.items)}</div>` : ''}</div>`).join('') : '<p class="nm-empty">Play a few more normals and recommendations show up here.</p>'}</section>
   <section class="band" style="padding-top:0"><h2>Last ${F.days} days</h2>${cards.length ? `<div class="nm-hl">${cards.map(([l, v, sub]) => `<div><small>${esc(l)}</small><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div>` : `<p class="nm-empty">Play a few more normals and your recent best games show up here.</p>`}</section>`;
-const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last - x.last : nmSort === 'wins' ? (x, y) => (y.n >= 3) - (x.n >= 3) || y.wr - x.wr || y.n - x.n : (x, y) => y.n - x.n || y.last - x.last);
+ const T = N.trends || {};
+ const trendsHTML = !T.classes ? `<section class="band first">${head}<p class="nm-empty">Play at least 3 normals in two weeks to see your trends.</p></section>` : (() => {
+  const cl = Object.entries(T.classes.recent), prev = T.classes.prior || {}, H = T.how || {};
+  const fmt = {kp: v => Math.round(v * 100) + '%', dpm: v => Math.round(v).toLocaleString(), deaths: v => v.toFixed(1), kills: v => v.toFixed(1), assists: v => v.toFixed(1), minutes: v => Math.round(v) + ' min', cspm: v => v.toFixed(1)};
+  const tiles = [['kp', 'Fights joined', 'of team kills'], ['kills', 'Kills', 'per game'], ['assists', 'Assists', 'per game'], ['deaths', 'Deaths', 'per game'], ['dpm', 'Damage', 'per minute'], ['minutes', 'Game length', 'average'], ['cspm', 'CS', 'per minute']].filter(([k]) => H[k] && H[k].recent != null);
+  const gap = k => { const h = H[k]; if (!h || h.prior == null) return ''; const d = h.recent - h.prior, big = k === 'kp' ? .03 : k === 'dpm' ? 40 : k === 'minutes' ? 1.5 : .6; return d > big ? ' ▲' : d < -big ? ' ▼' : ''; };
+  const top = Math.max(1, ...T.weeks.map(w => w.n)), took = [], lead = cl[0];
+  if (lead) took.push(`${Math.round(lead[1] * 100)}% of your recent games were ${lead[0].toLowerCase()}s${prev[lead[0]] != null ? ` (${Math.round(prev[lead[0]] * 100)}% before)` : ''}.`);
+  if (H.kp && H.kp.prior != null && Math.abs(H.kp.recent - H.kp.prior) >= .04) took.push(`You're ${H.kp.recent > H.kp.prior ? 'joining more' : 'joining fewer'} fights: ${fmt.kp(H.kp.recent)} of your team's kills, ${H.kp.recent > H.kp.prior ? 'up' : 'down'} from ${fmt.kp(H.kp.prior)}.`);
+  if (T.newPicks) took.push(`You tried ${T.newPicks} new champion${T.newPicks > 1 ? 's' : ''} in the last two weeks.`);
+  else if (T.comfort != null) took.push(`${Math.round(T.comfort * 100)}% of your recent games were on champions you know well. Time to try someone new?`);
+  return `<section class="band first">${head}<h2 style="margin-top:14px">Who you play</h2>
+   <ul class="nm-mix">${cl.map(([t, v]) => { const was = prev[t]; return `<li><span>${esc(t)}</span><span class="nm-bar"><i style="width:${Math.round(v * 100)}%"></i></span><small>${Math.round(v * 100)}%${was != null ? ` · was ${Math.round(was * 100)}%` : ' · new'}</small></li>`; }).join('')}</ul>
+   <h3 style="margin:18px 0 0">Most played lately</h3>
+   <div class="nm-hero" style="margin-top:8px">${T.top.map(c => `<span class="nm-chip">${cico(c.champion, 'sm')}${esc(champName(c.champion))} ×${c.n}</span>`).join('')}</div>
+   <h3 style="margin:18px 0 0">Games each week</h3>
+   <div class="nm-weeks">${T.weeks.map(w => `<div><i style="height:${Math.round(w.n / top * 48) + 2}px"></i><span>${w.n}</span><span>${day(w.start)}</span></div>`).join('')}</div></section>
+  <section class="band" style="padding-top:0"><h2>How you play</h2><p class="sub" style="margin-top:2px">Last two weeks. ▲ ▼ show the change from before.</p>
+   <div class="nm-tiles">${tiles.map(([k, l, sub]) => `<div><small>${l}</small><b>${fmt[k](H[k].recent)}${gap(k)}</b><small>${sub}${H[k].prior != null ? ` · was ${fmt[k](H[k].prior)}` : ''}</small></div>`).join('')}</div>
+   ${took.length ? `<h3 style="margin:18px 0 0">What stands out</h3><ul class="nm-take">${took.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`;
+ })();
+ const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last - x.last : nmSort === 'wins' ? (x, y) => (y.n >= 3) - (x.n >= 3) || y.wr - x.wr || y.n - x.n : (x, y) => y.n - x.n || y.last - x.last);
  const champions = `<section class="band first">${head}<h2 style="margin-top:14px">Your champions</h2>
    <div class="nm-sort" role="group" aria-label="Sort champions">${[['played', 'Most played'], ['recent', 'Recently played'], ['wins', 'Best win rate']].map(([k, l]) => `<button data-sort="${k}" aria-pressed="${nmSort === k}">${l}</button>`).join('')}</div>
    ${nmSort === 'wins' ? '<p class="nm-empty">Champions with at least 3 games first.</p>' : ''}
@@ -1362,9 +1386,9 @@ const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last -
     <div class="nm-body">${c.builds.map(b => `<div>${esc(b.queue)} · ${b.win ? 'won' : 'lost'} · ${day(b.start)}<br>${itemsRow(b.items)}</div>`).join('')}${crowdLine(c.champion)}</div></details></li>`).join('')}</ul></section>`;
  const games = `<section class="band first">${head}<h2 style="margin-top:14px">Recent games</h2>
    <ul class="nm-list">${N.recent.map(g => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center">${cico(g.champion)}<b style="color:var(--ink);flex:1">${esc(champName(g.champion))} <span class="muted" style="font-weight:500">${g.win ? 'Win' : 'Loss'}</span></b><small>${esc(g.queue)} · ${day(g.start)} · ${g.k}/${g.d}/${g.a}</small></div>${itemsRow(g.items)}</div></li>`).join('')}</ul></section>`;
- app.innerHTML = part === 'champions' ? champions : part === 'games' ? games : overview;
+ app.innerHTML = part === 'champions' ? champions : part === 'games' ? games : part === 'trends' ? trendsHTML : overview;
  app.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { nmSort = b.dataset.sort; const y = scrollY; route(); scrollTo(0, y); });
- const roll = $('#nmroll'); if (roll) roll.onclick = () => { const y = scrollY; nmRoll = null; route(); scrollTo(0, y); };
+ const shuf = $('#nmshuf'); if (shuf) shuf.onclick = () => { nmShuffle++; const y = scrollY; route(); scrollTo(0, y); };
 }
 
 /* ---------- Last game: the decisions that swung your most recent ranked game ---------- */
@@ -1551,6 +1575,7 @@ const NAV = {
   {id: 'rev', label: 'Review', views: ['last', 'goals', 'trends'], icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".8"/>'}]},
  normals: {home: 'normals', tabs: [
   {id: 'nov', label: 'Overview', views: ['normals'], icon: '<path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/>'},
+  {id: 'ntr', label: 'Trends', views: ['n-trends'], icon: '<path d="M3 17l6-6 4 4 8-8M15 7h6v6"/>'},
   {id: 'nch', label: 'Champions', views: ['n-champions'], icon: '<path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/>'},
   {id: 'ngm', label: 'Games', views: ['n-games'], icon: '<path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/>'}]},
 };
@@ -1577,12 +1602,12 @@ let lastView = '';
 function route() {
  observers.forEach(o => o.disconnect()); observers = []; hideTip();
  if (!D) return;
- const h = location.hash.slice(1), VIEWS = ['pregame', 'normals', 'n-champions', 'n-games', 'matches', 'builds', 'trends', 'goals', 'patch', 'last'];
+ const h = location.hash.slice(1), VIEWS = ['pregame', 'normals', 'n-champions', 'n-games', 'n-trends', 'matches', 'builds', 'trends', 'goals', 'patch', 'last'];
  const v = h.startsWith('game-') ? 'game' : VIEWS.includes(h) ? h : 'overview';
  const mode = renderNav(v);
  TABS = NAV[mode].tabs.flatMap(t => t.views);
  $('#navtop').hidden = false;
- if (v === 'game') game(h.slice(5)); else if (v === 'pregame') pregame(); else if (v === 'normals') normalsView('overview'); else if (v === 'n-champions') normalsView('champions'); else if (v === 'n-games') normalsView('games'); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'patch') patchView(); else if (v === 'last') lastGame(); else overview();
+ if (v === 'game') game(h.slice(5)); else if (v === 'pregame') pregame(); else if (v === 'normals') normalsView('overview'); else if (v === 'n-trends') normalsView('trends'); else if (v === 'n-champions') normalsView('champions'); else if (v === 'n-games') normalsView('games'); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'patch') patchView(); else if (v === 'last') lastGame(); else overview();
  if (h !== lastView) scrollTo(0, 0);
  lastView = h;
  $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
