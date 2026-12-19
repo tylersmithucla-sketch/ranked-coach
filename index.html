@@ -53,7 +53,7 @@ a{color:var(--blue)}
 .champ{margin:0 0 0 auto;white-space:nowrap;font-size:13px;color:var(--ink2);background:#060a14b8;backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:999px;padding:5px 12px}
 .champ b{color:var(--ink);font-weight:600}
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:1px solid var(--line);padding-bottom:max(calc(env(safe-area-inset-bottom) - 16px),10px)}
-.tabbar div{max-width:760px;margin:0 auto;padding:0 10px;display:grid;grid-template-columns:repeat(8,1fr)}
+.tabbar div{max-width:760px;margin:0 auto;padding:0 6px;display:flex;overflow-x:auto;scrollbar-width:none}.tabbar div::-webkit-scrollbar{display:none}.tabbar a{flex:1 0 64px}
 .tabbar a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;color:var(--ink2);text-decoration:none;font-size:12px;font-weight:500}
 .tabbar a svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[aria-current]{color:var(--ink)}
@@ -161,6 +161,12 @@ body.nohero{padding-top:var(--sat)}
 .goal .gs{gap:6px}.goal .gs span{font-size:12px;color:var(--ink2)}
 .gwk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.gwh{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink2)}.gwh b{color:var(--ink);font-size:14px}.gwh .on{color:var(--blue);font-weight:600}
 .gwk ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:6px}.gwk li a{display:flex;align-items:center;gap:10px;min-height:40px;padding:6px 10px;border-radius:10px;background:var(--panel);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-size:14px}.gwk li a span:not(.sr){flex:1;color:var(--ink2)}.gwk li a i{font-style:normal;font-weight:700;width:18px;text-align:center}.gwk li a.met i{color:var(--blue)}.gwk li a.miss i{color:var(--red)}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.nm-hero{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:baseline}.nm-chip{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:3px 10px}
+.nm-roll{display:flex;gap:12px;align-items:center;flex-wrap:wrap}.nm-roll h3{margin:0;font:700 24px/1.1 Saira,sans-serif}.nm-btn{background:var(--blue);color:var(--bg);border:0;border-radius:10px;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;cursor:pointer}
+.nm-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}.nm-list>li{background:var(--panel);border:1px solid var(--line);border-radius:12px}.nm-list summary{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 12px;cursor:pointer;list-style:none}.nm-list summary::-webkit-details-marker{display:none}
+.nm-list summary b{flex:1}.nm-list summary small{color:var(--ink2)}.nm-body{padding:2px 12px 12px;display:grid;gap:8px;font-size:14px;color:var(--ink2)}.nm-items{display:flex;gap:4px;flex-wrap:wrap;align-items:center}
+.nm-hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.nm-hl div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.nm-hl b{font:700 20px/1.1 Saira,sans-serif}.nm-hl small{color:var(--ink2)}
+.nm-dot{width:10px;height:10px;border-radius:50%;flex:none;border:2px solid var(--blue)}.nm-dot.w{background:var(--blue)}
 .gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
 .gdots a.met{background:var(--blue)}
@@ -410,6 +416,7 @@ main.wrap{padding-top:4px}
  <a href="#builds" data-v="builds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2"/></svg>Builds</a>
  <a href="#matches" data-v="matches"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 17.5L3 6V3h3l11.5 11.5M13 19l6-6M16 16l4 4M19 21l2-2M14.5 6.5L18 3h3v3l-3.5 3.5M5 14l4 4M7 17l-3 3M3 19l2 2"/></svg>Matchups</a>
  <a href="#patch" data-v="patch"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h9l4 4v14H6zM14 3v5h5M9 12h7M9 16h7"/></svg>Patch</a>
+ <a href="#normals" data-v="normals"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.4 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Normals</a>
  <a href="#last" data-v="last"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>Last game</a>
 </div></nav>
 <main id="app" class="wrap"><p class="empty">Loading your games…</p></main>
@@ -1316,6 +1323,44 @@ function pregame() {
  const f = $('#pgfull'); if (f) f.onclick = () => { muChamp = pgChamp; muOpp = pgOpp; };
 }
 
+/* ---------- Normals: just for fun. Never mixed into ranked numbers, targets or advice ---------- */
+let nmRoll = null;
+function normalsView() {
+ const N = D.normals;
+ if (!N || !N.games) { app.innerHTML = '<section class="band first"><h1>Normals</h1><p class="sub">No normal games yet. Draft, Blind and Quickplay games show up here after the next update.</p></section>'; return; }
+ const played = new Set(N.champions.map(c => c.champion));
+ const crowdFor = c => Object.entries((D.crowd && D.crowd.champs) || {}).filter(([k]) => k.split('|')[0] === c).sort((a, b) => b[1].n - a[1].n)[0];
+ const itemsRow = ids => `<span class="nm-items">${ids.map(i => ico('i', i, itemName(i), 'sm')).join('')}</span>`;
+ const crowdLine = c => { const e = crowdFor(c); if (!e || !(e[1].items || []).length) return ''; return `<div>Higher ranks often build ${e[1].items.slice(0, 4).map(([i]) => esc(itemName(i))).join(', ')}.</div>`; };
+ const names = Object.keys(D.champInfo);
+ const fresh = names.filter(c => !played.has(c));
+ const pool = fresh.length ? fresh : names;
+ if (!nmRoll || !pool.includes(nmRoll)) nmRoll = pool[Math.floor(Math.random() * pool.length)];
+ const tag = tagOf(nmRoll);
+ const hl = N.highlights, kdaTxt = g => `${g.k}/${g.d}/${g.a}`;
+ const cards = [
+  hl.kda && ['Best KDA', kdaTxt(hl.kda), `${champName(hl.kda.champion)} · ${day(hl.kda.start)}`],
+  hl.kills && ['Most kills', hl.kills.k, `${champName(hl.kills.champion)} · ${day(hl.kills.start)}`],
+  hl.damage && ['Most damage', hl.damage.dmg.toLocaleString(), `${champName(hl.damage.champion)} · ${day(hl.damage.start)}`],
+  hl.longest && ['Longest game', Math.round(hl.longest.minutes) + ' min', `${champName(hl.longest.champion)} · ${day(hl.longest.start)}`],
+  hl.streak > 1 && ['Win streak', hl.streak, 'best run'],
+  (hl.pentas || hl.quadras) && ['Multikills', `${hl.pentas} penta · ${hl.quadras} quadra`, 'all time'],
+ ].filter(Boolean);
+ app.innerHTML = `<section class="band first"><h1>Normals</h1>
+  <p class="sub">Just for fun: Draft, Blind and Quickplay. None of this touches your ranked numbers or advice.</p>
+  <div class="nm-hero"><span class="nm-chip"><b>${N.games}</b> games</span><span class="nm-chip"><b>${N.wins}–${N.games - N.wins}</b></span>${Object.entries(N.queues).filter(([, n]) => n).map(([q, n]) => `<span class="nm-chip">${esc(q)} ${n}</span>`).join('')}<span class="nm-chip"><b>${N.champions.length}</b> champions</span></div>
+  <div class="stand" style="margin-top:14px"><div class="sh"><h2>Try something new</h2><span>${fresh.length ? `${fresh.length} champions you haven't played` : 'you have played everyone'}</span></div>
+   <div class="nm-roll"><h3>${esc(champName(nmRoll))}</h3>${tag ? `<span class="nm-chip">${esc(tag)}</span>` : ''}<button class="nm-btn" id="nmroll">Roll again</button></div>
+   <div class="nm-body" style="padding:8px 0 0">${crowdLine(nmRoll) || '<div>Pick it, build whatever sounds fun.</div>'}</div></div></section>
+  <section class="band" style="padding-top:0"><h2>Highlights</h2><div class="nm-hl">${cards.map(([l, v, sub]) => `<div><small>${esc(l)}</small><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div></section>
+  <section class="band" style="padding-top:0"><h2>Your champions</h2>
+   <ul class="nm-list">${N.champions.map(c => `<li><details><summary><span class="nm-dot ${c.w * 2 >= c.n ? 'w' : ''}"></span><b>${esc(champName(c.champion))}${c.new ? ' <span class="tag b">new</span>' : ''}</b><small>${c.w}–${c.n - c.w} · ${c.kda} KDA</small></summary>
+    <div class="nm-body"><div>Last played ${day(c.last)}.</div>${c.builds.map(b => `<div>${esc(b.queue)} · ${b.win ? 'won' : 'lost'} · ${day(b.start)}<br>${itemsRow(b.items)}</div>`).join('')}${crowdLine(c.champion)}</div></details></li>`).join('')}</ul></section>
+  <section class="band" style="padding-top:0"><h2>Recent games</h2>
+   <ul class="nm-list">${N.recent.map(g => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><span class="nm-dot ${g.win ? 'w' : ''}"></span><b style="color:var(--ink);flex:1">${esc(champName(g.champion))}</b><small>${esc(g.queue)} · ${day(g.start)} · ${g.k}/${g.d}/${g.a}</small></div>${itemsRow(g.items)}</div></li>`).join('')}</ul></section>`;
+ $('#nmroll').onclick = () => { const y = scrollY; nmRoll = null; route(); scrollTo(0, y); };
+}
+
 /* ---------- Last game: the decisions that swung your most recent ranked game ---------- */
 const FIX = {
  death: 'Before walking into fog on the enemy side, check where their jungler and mid were last seen. Push side waves only with vision or when they show elsewhere.',
@@ -1495,9 +1540,9 @@ let lastView = '';
 function route() {
  observers.forEach(o => o.disconnect()); observers = []; hideTip();
  if (!D) return;
- const h = location.hash.slice(1), v = h.startsWith('game-') ? 'game' : ['pregame', 'matches', 'builds', 'trends', 'goals', 'patch', 'last'].includes(h) ? h : 'overview';
+ const h = location.hash.slice(1), v = h.startsWith('game-') ? 'game' : ['pregame', 'normals', 'matches', 'builds', 'trends', 'goals', 'patch', 'last'].includes(h) ? h : 'overview';
  document.querySelectorAll('.tabbar a').forEach(a => a.dataset.v === v ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
- if (v === 'game') game(h.slice(5)); else if (v === 'pregame') pregame(); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'patch') patchView(); else if (v === 'last') lastGame(); else overview();
+ if (v === 'game') game(h.slice(5)); else if (v === 'pregame') pregame(); else if (v === 'normals') normalsView(); else if (v === 'matches') matches(); else if (v === 'builds') builds(); else if (v === 'trends') trendsView(); else if (v === 'goals') goals(); else if (v === 'patch') patchView(); else if (v === 'last') lastGame(); else overview();
  if (h !== lastView) scrollTo(0, 0);
  lastView = h;
  $('#hero').hidden = v !== 'overview'; if (v !== 'overview') panel.hidden = true;
@@ -1509,7 +1554,7 @@ function route() {
 addEventListener('hashchange', route);
 
 // Swipe left/right anywhere (except on charts and form controls) to move between tabs.
-const TABS = ['overview', 'pregame', 'goals', 'trends', 'builds', 'matches', 'patch', 'last'];
+const TABS = ['overview', 'pregame', 'goals', 'trends', 'builds', 'matches', 'patch', 'normals', 'last'];
 let slideDir = 0, swipe = null;
 document.addEventListener('touchstart', e => {
  const t = e.touches[0];
