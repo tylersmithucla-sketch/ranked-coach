@@ -171,6 +171,10 @@ body.nohero{padding-top:var(--sat)}
 .modebar button{border:0;background:none;color:var(--ink2);font:600 14px Inter,sans-serif;min-height:34px;padding:0 18px;border-radius:999px;cursor:pointer}.modebar button[aria-pressed="true"]{background:var(--blue);color:var(--bg)}
 .subbar{display:flex;gap:6px;margin-top:10px;overflow-x:auto;scrollbar-width:none}.subbar::-webkit-scrollbar{display:none}.subbar:empty{display:none}
 .subbar a{flex:none;min-height:36px;display:inline-flex;align-items:center;padding:0 14px;border-radius:999px;border:1px solid var(--line);color:var(--ink2);text-decoration:none;font-size:14px}.subbar a[aria-current]{color:var(--ink);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.cico{width:44px;height:44px;border-radius:10px;flex:none;object-fit:cover;background:var(--panel);border:1px solid var(--line)}.cico.big{width:56px;height:56px;border-radius:12px}.cico.noico{display:inline-flex;align-items:center;justify-content:center;font:700 14px Saira,sans-serif;color:var(--ink2)}
+.nm-chmp summary{gap:12px;min-height:64px}.nm-chmp .nm-name{flex:1;min-width:0;display:grid;gap:2px}.nm-chmp .nm-name b{flex:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.nm-chmp .nm-name small{font-size:13px}.nm-chmp .nm-side{display:grid;gap:4px;justify-items:end;min-width:72px}.nm-chmp .nm-side b{flex:none;font:700 18px/1 Saira,sans-serif}.nm-bar{width:72px;height:5px;border-radius:3px;background:var(--line);overflow:hidden}.nm-bar i{display:block;height:100%;background:var(--blue)}
+.nm-sort{display:flex;gap:6px;margin:10px 0 0;overflow-x:auto}.nm-sort button{flex:none;min-height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink2);font:500 14px Inter,sans-serif;cursor:pointer}.nm-sort button[aria-pressed="true"]{color:var(--ink);border-color:var(--blue);background:color-mix(in srgb,var(--blue) 14%,transparent)}
+.nm-empty{color:var(--ink2);font-size:14px;margin:8px 0 0}
 .gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
 .gdots a.met{background:var(--blue)}
@@ -1318,6 +1322,9 @@ function pregame() {
  const f = $('#pgfull'); if (f) f.onclick = () => { muChamp = pgChamp; muOpp = pgOpp; };
 }
 
+const cico = (name, cls = '') => { const src = (D.icons && D.icons.c && D.icons.c[name]) || (D.ddv && SRC === 'github' ? `https://ddragon.leagueoflegends.com/cdn/${D.ddv}/img/champion/${name}.png` : null);
+ return src ? `<img class="cico ${cls}" src="${src}" alt="" loading="lazy">` : `<span class="cico noico ${cls}" aria-hidden="true">${esc(champName(name).slice(0, 2))}</span>`; };
+let nmSort = 'played';
 /* ---------- Normals: just for fun. Never mixed into ranked numbers, targets or advice ---------- */
 let nmRoll = null;
 function normalsView(part) {
@@ -1332,28 +1339,31 @@ function normalsView(part) {
  const pool = fresh.length ? fresh : names;
  if (!nmRoll || !pool.includes(nmRoll)) nmRoll = pool[Math.floor(Math.random() * pool.length)];
  const tag = tagOf(nmRoll);
- const hl = N.highlights, kdaTxt = g => `${g.k}/${g.d}/${g.a}`;
- const cards = [
+const hl = N.highlights, kdaTxt = g => `${g.k}/${g.d}/${g.a}`, F = N.form || {games: 0, wins: 0, days: 14};
+ const cards = F.games >= 3 ? [
   hl.kda && ['Best KDA', kdaTxt(hl.kda), `${champName(hl.kda.champion)} · ${day(hl.kda.start)}`],
   hl.kills && ['Most kills', hl.kills.k, `${champName(hl.kills.champion)} · ${day(hl.kills.start)}`],
   hl.damage && ['Most damage', hl.damage.dmg.toLocaleString(), `${champName(hl.damage.champion)} · ${day(hl.damage.start)}`],
-  hl.longest && ['Longest game', Math.round(hl.longest.minutes) + ' min', `${champName(hl.longest.champion)} · ${day(hl.longest.start)}`],
-  hl.streak > 1 && ['Win streak', hl.streak, 'best run'],
-  (hl.pentas || hl.quadras) && ['Multikills', `${hl.pentas} penta · ${hl.quadras} quadra`, 'all time'],
- ].filter(Boolean);
+  hl.streak >= 2 && ['Win streak', hl.streak, 'right now'],
+  (hl.pentas || hl.quadras) && ['Multikills', `${hl.pentas} penta · ${hl.quadras} quad`, 'last two weeks'],
+ ].filter(Boolean) : [];
  const head = `<h1>Normals</h1><p class="sub">Just for fun: Draft, Blind and Quickplay. None of this touches your ranked numbers or advice.</p>`;
- const overview = `<section class="band first">${head}
-  <div class="nm-hero"><span class="nm-chip"><b>${N.games}</b> games</span><span class="nm-chip"><b>${N.wins}–${N.games - N.wins}</b></span>${Object.entries(N.queues).filter(([, n]) => n).map(([q, n]) => `<span class="nm-chip">${esc(q)} ${n}</span>`).join('')}<span class="nm-chip"><b>${N.champions.length}</b> champions</span></div>
-  <div class="stand" style="margin-top:14px"><div class="sh"><h2>Try something new</h2><span>${fresh.length ? `${fresh.length} champions you haven't played` : 'you have played everyone'}</span></div>
-   <div class="nm-roll"><h3>${esc(champName(nmRoll))}</h3>${tag ? `<span class="nm-chip">${esc(tag)}</span>` : ''}<button class="nm-btn" id="nmroll">Roll again</button></div>
+const overview = `<section class="band first">${head}
+  <div class="nm-hero"><span class="nm-chip">Last ${F.days} days: <b>${F.games}</b> game${F.games === 1 ? '' : 's'}${F.games ? ` · <b>${F.wins}–${F.games - F.wins}</b>` : ''}</span><span class="nm-chip">${N.champions.length} champions tried</span></div>
+  <div class="stand" style="margin-top:14px"><div class="sh"><h2>Try something new</h2><span>${fresh.length ? `${fresh.length} you haven't played` : 'you have played everyone'}</span></div>
+   <div class="nm-roll">${cico(nmRoll, 'big')}<div style="display:grid;gap:4px"><h3>${esc(champName(nmRoll))}</h3>${tag ? `<span class="nm-chip" style="justify-self:start">${esc(tag)}</span>` : ''}</div><button class="nm-btn" id="nmroll" style="margin-left:auto">Roll again</button></div>
    <div class="nm-body" style="padding:8px 0 0">${crowdLine(nmRoll) || '<div>Pick it, build whatever sounds fun.</div>'}</div></div></section>
-  <section class="band" style="padding-top:0"><h2>Highlights</h2><div class="nm-hl">${cards.map(([l, v, sub]) => `<div><small>${esc(l)}</small><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div></section>`;
+  <section class="band" style="padding-top:0"><h2>Last ${F.days} days</h2>${cards.length ? `<div class="nm-hl">${cards.map(([l, v, sub]) => `<div><small>${esc(l)}</small><b>${esc(String(v))}</b><small>${esc(sub)}</small></div>`).join('')}</div>` : `<p class="nm-empty">Play a few more normals and your recent best games show up here.</p>`}</section>`;
+const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last - x.last : nmSort === 'wins' ? (x, y) => (y.n >= 3) - (x.n >= 3) || y.wr - x.wr || y.n - x.n : (x, y) => y.n - x.n || y.last - x.last);
  const champions = `<section class="band first">${head}<h2 style="margin-top:14px">Your champions</h2>
-   <ul class="nm-list">${N.champions.map(c => `<li><details><summary><span class="nm-dot ${c.w * 2 >= c.n ? 'w' : ''}"></span><b>${esc(champName(c.champion))}${c.new ? ' <span class="tag b">new</span>' : ''}</b><small>${c.w}–${c.n - c.w} · ${c.kda} KDA</small></summary>
-    <div class="nm-body"><div>Last played ${day(c.last)}.</div>${c.builds.map(b => `<div>${esc(b.queue)} · ${b.win ? 'won' : 'lost'} · ${day(b.start)}<br>${itemsRow(b.items)}</div>`).join('')}${crowdLine(c.champion)}</div></details></li>`).join('')}</ul></section>`;
+   <div class="nm-sort" role="group" aria-label="Sort champions">${[['played', 'Most played'], ['recent', 'Recently played'], ['wins', 'Best win rate']].map(([k, l]) => `<button data-sort="${k}" aria-pressed="${nmSort === k}">${l}</button>`).join('')}</div>
+   ${nmSort === 'wins' ? '<p class="nm-empty">Champions with at least 3 games first.</p>' : ''}
+   <ul class="nm-list">${sorted.map(c => `<li class="nm-chmp"><details><summary>${cico(c.champion)}<span class="nm-name"><b>${esc(champName(c.champion))}${c.new ? ' <span class="tag b">new</span>' : ''}</b><small>${c.n} game${c.n === 1 ? '' : 's'} · ${c.w} won · last ${day(c.last)}</small></span><span class="nm-side"><b>${Math.round(c.wr * 100)}%</b><span class="nm-bar" aria-hidden="true"><i style="width:${Math.round(c.wr * 100)}%"></i></span><small>${c.kda} KDA</small></span></summary>
+    <div class="nm-body">${c.builds.map(b => `<div>${esc(b.queue)} · ${b.win ? 'won' : 'lost'} · ${day(b.start)}<br>${itemsRow(b.items)}</div>`).join('')}${crowdLine(c.champion)}</div></details></li>`).join('')}</ul></section>`;
  const games = `<section class="band first">${head}<h2 style="margin-top:14px">Recent games</h2>
-   <ul class="nm-list">${N.recent.map(g => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center"><span class="nm-dot ${g.win ? 'w' : ''}"></span><b style="color:var(--ink);flex:1">${esc(champName(g.champion))}</b><small>${esc(g.queue)} · ${day(g.start)} · ${g.k}/${g.d}/${g.a}</small></div>${itemsRow(g.items)}</div></li>`).join('')}</ul></section>`;
+   <ul class="nm-list">${N.recent.map(g => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center">${cico(g.champion)}<b style="color:var(--ink);flex:1">${esc(champName(g.champion))} <span class="muted" style="font-weight:500">${g.win ? 'Win' : 'Loss'}</span></b><small>${esc(g.queue)} · ${day(g.start)} · ${g.k}/${g.d}/${g.a}</small></div>${itemsRow(g.items)}</div></li>`).join('')}</ul></section>`;
  app.innerHTML = part === 'champions' ? champions : part === 'games' ? games : overview;
+ app.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { nmSort = b.dataset.sort; const y = scrollY; route(); scrollTo(0, y); });
  const roll = $('#nmroll'); if (roll) roll.onclick = () => { const y = scrollY; nmRoll = null; route(); scrollTo(0, y); };
 }
 
