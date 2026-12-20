@@ -181,7 +181,7 @@ body.nohero{padding-top:var(--sat)}
 .nm-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:10px}.nm-tiles div{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:grid;gap:2px}.nm-tiles b{font:700 22px/1.1 Saira,sans-serif}.nm-tiles small{color:var(--ink2)}
 .nm-weeks{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.nm-weeks div{flex:1;display:grid;gap:4px;justify-items:center;align-content:end;font-size:12px;color:var(--ink2)}.nm-weeks i{display:block;width:100%;background:var(--blue);border-radius:4px 4px 0 0;opacity:.85}
 .nm-take{margin:10px 0 0;padding:0 0 0 18px;display:grid;gap:6px;font-size:15px}.cico.sm{width:22px;height:22px;border-radius:6px}
-.nm-last5{display:flex;gap:10px;margin-top:12px}.nm-last5 span{position:relative;display:inline-block}.nm-last5 .cico{width:48px;height:48px;opacity:.75}.nm-last5 .w .cico{opacity:1;border-color:var(--blue)}.nm-last5 i{position:absolute;right:-4px;bottom:-4px;font:700 11px Inter,sans-serif;font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--ink2)}.nm-last5 .w i{color:var(--blue);border-color:var(--blue)}
+.nm-last5{display:flex;gap:10px;margin-top:12px}.nm-last5 span{position:relative;display:inline-block}.nm-last5 .cico{width:48px;height:48px;opacity:.75}.nm-last5 .w .cico{opacity:1;border-color:var(--blue)}.nm-last5 em{display:block;text-align:center;font:600 11px Inter,sans-serif;font-style:normal;color:var(--ink2);margin-top:3px}.nm-last5 i{position:absolute;right:-4px;bottom:-4px;font:700 11px Inter,sans-serif;font-style:normal;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:0 4px;color:var(--ink2)}.nm-last5 .w i{color:var(--blue);border-color:var(--blue)}
 .gdots{display:flex;gap:5px;align-items:center;flex-wrap:wrap}
 .gdots a{width:16px;height:16px;border-radius:50%;border:2px solid var(--blue);display:block}
 .gdots a.met{background:var(--blue)}
@@ -207,7 +207,7 @@ body.nohero{padding-top:var(--sat)}
 .bars li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 7.5em;gap:10px;align-items:center;font-size:14px}
 .bars .tr{position:relative;height:10px;background:var(--bg2);border-radius:5px}
 .bars .tr i{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--c3)}
-.bars .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;border-left:1px dashed var(--ink2);opacity:.6}
+.bars .tr::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--ink);box-shadow:0 0 0 1px var(--bg)}
 .bars .v{text-align:right;font-variant-numeric:tabular-nums;color:var(--ink2);white-space:nowrap}
 .bars .v b{color:var(--ink);font-weight:500}
 @media(max-width:520px){.bars li{grid-template-columns:minmax(0,1fr) 7em}.bars .tr{grid-column:1/-1;grid-row:2}}
@@ -274,7 +274,7 @@ button.tf:disabled{opacity:.35;cursor:default}
 .cn{display:flex;flex-direction:column;line-height:1.25}.cn>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cn small{font-size:12px;color:var(--ink2);display:flex;align-items:center}
 .tag{font-style:normal;font-size:10px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--ink2);border:1px solid var(--line);border-radius:999px;padding:0 6px;margin-right:6px;line-height:1.5}.tag.b{color:var(--blue);border-color:color-mix(in srgb,var(--blue) 45%,transparent)}
 .cg{color:var(--ink2);font-size:12px;text-align:right}
-.cb{position:relative;height:6px;border-radius:3px;background:#ffffff12}.cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.cb s{position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:var(--ink2);opacity:.6}
+.cb{position:relative;height:6px;border-radius:3px;background:#ffffff12}.cb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px}.cb s{position:absolute;left:50%;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:var(--ink2);opacity:.6}
 .crows b{text-align:right;font-size:14px}
 .ico.xs{width:24px;height:24px;border-radius:5px;display:inline-block;vertical-align:middle;margin-right:3px}
 .cfew{margin:8px 0 0;font-size:12px;color:var(--ink2);display:flex;align-items:center;flex-wrap:wrap;gap:2px}.cfew span{margin-left:4px}
@@ -402,6 +402,7 @@ main.wrap{padding-top:4px}
 .mom{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}.mom li{display:flex;gap:8px;align-items:baseline;font-size:14px}.mom svg{width:14px;height:14px;flex:none;transform:translateY(2px)}.mt2{font-size:12px;color:var(--ink2);min-width:3em;font-variant-numeric:tabular-nums}
 .tabbar a{font-size:9.5px}
 [hidden]{display:none!important}
+b,strong,small,h1,h2,h3,td,th,.mv,.nm-tiles b{font-variant-numeric:tabular-nums!important}
 </style>
 </head>
 <body>
@@ -1333,21 +1334,21 @@ const cico = (name, cls = '') => { const src = (D.icons && D.icons.c && D.icons.
  return src ? `<img class="cico ${cls}" src="${src}" alt="" loading="lazy">` : `<span class="cico noico ${cls}" aria-hidden="true">${esc(champName(name).slice(0, 2))}</span>`; };
 let nmSort = 'played';
 /* ---------- Normals: just for fun. Never mixed into ranked numbers, targets or advice ---------- */
-let nmShuffle = 0;
+let nmShuffle = 0, nmQueue = null;
 function normalsView(part) {
  const N = D.normals;
- if (!N || !N.games) { app.innerHTML = '<section class="band first"><h1>Normals</h1><p class="sub">No normal games yet. Draft, Blind and Quickplay games show up here after the next update.</p></section>'; return; }
+ if (!N || !N.games) { app.innerHTML = '<section class="band first"><h1>Normals</h1><p class="sub">No normal games yet. Draft, Blind and Swiftplay games show up here after the next update.</p></section>'; return; }
  const crowdFor = c => Object.entries((D.crowd && D.crowd.champs) || {}).filter(([k]) => k.split('|')[0] === c).sort((a, b) => b[1].n - a[1].n)[0];
  const itemsRow = ids => `<span class="nm-items">${ids.map(i => ico('i', i, itemName(i), 'sm')).join('')}</span>`;
  const crowdLine = c => { const e = crowdFor(c); if (!e || !(e[1].items || []).length) return ''; return `<div>Higher ranks often build ${e[1].items.slice(0, 4).map(([i]) => esc(itemName(i))).join(', ')}.</div>`; };
- const head = `<h1>Normals</h1><p class="sub">Just for fun: Draft, Blind and Quickplay. None of this touches your ranked numbers or advice.</p>`;
+ const head = `<h1>Normals</h1><p class="sub">Just for fun: Draft, Blind and Swiftplay. None of this touches your ranked numbers or advice.</p>`;
  const F = N.form || {games: 0, wins: 0, days: 14};
  // Recommendations come with the data (one of each kind at a time; Shuffle moves to the next).
  const REC_KIND = {fit: 'Fits how you play', branch: 'Branch out', wild: 'Wildcard'}, allRecs = N.recs || [];
  const shown = ['fit', 'branch', 'wild'].map(k => { const l = allRecs.filter(r => r.kind === k); return l.length ? l[nmShuffle % l.length] : null; }).filter(Boolean);
  const overview = `<section class="band first">${head}
   <div class="nm-hero"><span class="nm-chip">Last ${F.days} days: <b>${F.games}</b> game${F.games === 1 ? '' : 's'}${F.games ? ` · <b>${F.wins}–${F.games - F.wins}</b>` : ''}</span><span class="nm-chip">${N.champions.length} champions tried</span></div>
-  <div class="nm-last5" aria-label="Last 5 games, newest first">${N.recent.slice(0, 5).map(g => `<span class="${g.win ? 'w' : ''}" title="${esc(champName(g.champion))}: ${g.win ? 'win' : 'loss'} ${g.k}/${g.d}/${g.a}">${cico(g.champion)}<i>${g.win ? 'W' : 'L'}</i></span>`).join('')}</div></section>
+  <div class="nm-last5" aria-label="Last 5 games, newest first">${N.recent.slice(0, 5).map(g => `<span class="${g.win ? 'w' : ''}" title="${esc(champName(g.champion))}: ${g.win ? 'win' : 'loss'} ${g.k}/${g.d}/${g.a}">${cico(g.champion)}<i>${g.win ? 'W' : 'L'}</i><em>${esc(g.queue.slice(0, 1))}</em></span>`).join('')}</div></section>
   <section class="band" style="padding-top:0"><div class="nm-sh"><h2>Try something new</h2>${shown.length ? '<button class="nm-btn" id="nmshuf" style="min-height:36px;padding:0 14px;font-size:14px">Shuffle</button>' : ''}</div>
    ${shown.length ? shown.map(r => `<div class="nm-rec"><div class="top">${cico(r.champion, 'big')}<div style="display:grid;gap:3px;flex:1"><span class="nm-kind">${REC_KIND[r.kind]}</span><h3>${esc(champName(r.champion))}</h3></div><span style="display:grid;gap:4px;justify-items:end">${r.lane && r.lane.length ? `<span class="nm-chip"><b>${esc(r.lane.join(' / '))}</b></span>` : ''}${r.tag && !(r.lane || []).includes(r.tag) ? `<span class="nm-chip">${esc(r.tag)}</span>` : ''}</span></div>
      <p class="why">${esc(r.why)}</p>${r.items.length ? `<div class="nm-body" style="padding:0"><div>Higher ranks often build</div>${itemsRow(r.items)}</div>` : ''}</div>`).join('') : '<p class="nm-empty">Play a few more normals and recommendations show up here.</p>'}</section>
@@ -1356,7 +1357,11 @@ function normalsView(part) {
   <section class="band" style="padding-top:0"><h2>Build experiments</h2><p class="sub" style="margin-top:2px">Items that only showed up in your wins or only in your losses, last 6 weeks. Small samples: ideas to test, not verdicts.</p>
    ${(N.buildTests || []).length ? `<ul class="nm-list">${N.buildTests.map(t => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:12px;align-items:center">${cico(t.champion)}<b style="color:var(--ink);flex:1">${esc(champName(t.champion))}</b><small>${t.w}–${t.n - t.w}</small></div>${t.winItems.length ? `<div>Only in your wins</div>${itemsRow(t.winItems)}` : ''}${t.loseItems.length ? `<div>Only in your losses</div>${itemsRow(t.loseItems)}` : ''}</div></li>`).join('')}</ul>` : '<p class="nm-empty">Play a champion a few times with different builds and you\'ll see what works here.</p>'}</section>`; const T = N.trends || {};
  const trendsHTML = !T.classes ? `<section class="band first">${head}<p class="nm-empty">Play at least 3 normals in two weeks to see your trends.</p></section>` : (() => {
-  const cl = Object.entries(T.classes.recent), prev = T.classes.prior || {}, H = T.how || {};
+  const cl = Object.entries(T.classes.recent), prev = T.classes.prior || {};
+  // Length and per-minute numbers only compare inside one queue (Swiftplay games are shorter and faster).
+  const hq = T.howByQueue || {}, qs = Object.keys(hq), mixed = (T.queueMix && Object.keys(T.queueMix).length > 1);
+  if (!qs.includes(nmQueue) && nmQueue !== 'All') nmQueue = qs.sort((x, y) => hq[y].n - hq[x].n)[0] || 'All';
+  const H = nmQueue !== 'All' && hq[nmQueue] ? hq[nmQueue].how : (T.how || {});
   const fmt = {kp: v => Math.round(v * 100) + '%', dpm: v => Math.round(v).toLocaleString(), deaths: v => v.toFixed(1), kills: v => v.toFixed(1), assists: v => v.toFixed(1), minutes: v => Math.round(v) + ' min', cspm: v => v.toFixed(1)};
   const tiles = [['kp', 'Fights joined', 'of team kills'], ['kills', 'Kills', 'per game'], ['assists', 'Assists', 'per game'], ['deaths', 'Deaths', 'per game'], ['dpm', 'Damage', 'per minute'], ['minutes', 'Game length', 'average'], ['cspm', 'CS', 'per minute']].filter(([k]) => H[k] && H[k].recent != null);
   const gap = k => { const h = H[k]; if (!h || h.prior == null) return ''; const d = h.recent - h.prior, big = k === 'kp' ? .03 : k === 'dpm' ? 40 : k === 'minutes' ? 1.5 : .6; return d > big ? ' ▲' : d < -big ? ' ▼' : ''; };
@@ -1365,13 +1370,15 @@ function normalsView(part) {
   if (H.kp && H.kp.prior != null && Math.abs(H.kp.recent - H.kp.prior) >= .04) took.push(`You're ${H.kp.recent > H.kp.prior ? 'joining more' : 'joining fewer'} fights: ${fmt.kp(H.kp.recent)} of your team's kills, ${H.kp.recent > H.kp.prior ? 'up' : 'down'} from ${fmt.kp(H.kp.prior)}.`);
   if (T.newPicks) took.push(`You tried ${T.newPicks} new champion${T.newPicks > 1 ? 's' : ''} in the last two weeks.`);
   else if (T.comfort != null) took.push(`${Math.round(T.comfort * 100)}% of your recent games were on champions you know well. Time to try someone new?`);
-  return `<section class="band first">${head}<h2 style="margin-top:14px">Who you play</h2>
+  return `<section class="band first">${head}<h2 style="margin-top:14px">Who you play</h2><p class="sub" style="margin-top:2px">Last two weeks · ${T.recent} games, against ${T.prior} before.</p>
    <ul class="nm-mix">${cl.map(([t, v]) => { const was = prev[t]; return `<li><span>${esc(t)}</span><span class="nm-bar"><i style="width:${Math.round(v * 100)}%"></i></span><small>${Math.round(v * 100)}%${was != null ? ` · was ${Math.round(was * 100)}%` : ' · new'}</small></li>`; }).join('')}</ul>
    <h3 style="margin:18px 0 0">Most played lately</h3>
    <div class="nm-hero" style="margin-top:8px">${T.top.map(c => `<span class="nm-chip">${cico(c.champion, 'sm')}${esc(champName(c.champion))} ×${c.n}</span>`).join('')}</div>
    <h3 style="margin:18px 0 0">Games each week</h3>
    <div class="nm-weeks">${T.weeks.map(w => `<div><i style="height:${Math.round(w.n / top * 48) + 2}px"></i><span>${w.n}</span><span>${day(w.start)}</span></div>`).join('')}</div></section>
-  <section class="band" style="padding-top:0"><h2>How you play</h2><p class="sub" style="margin-top:2px">Last two weeks. ▲ ▼ show the change from before.</p>
+  <section class="band" style="padding-top:0"><h2>How you play</h2><p class="sub" style="margin-top:2px">Last two weeks${(hq[nmQueue] || {}).n ? ` · ${hq[nmQueue].n} ${nmQueue} games` : ''}. ▲ ▼ show the change from before.</p>
+   ${qs.length > 1 || mixed ? `<div class="nm-sort" role="group" aria-label="Queue">${[...qs, 'All'].map(q => `<button data-q="${esc(q)}" aria-pressed="${nmQueue === q}">${esc(q)}${hq[q] ? ` · ${hq[q].n}` : ''}</button>`).join('')}</div>` : ''}
+   ${nmQueue === 'All' && mixed ? '<p class="nm-empty">Swiftplay games are shorter with faster gold, so game length and per-minute numbers can mislead when queues are mixed.</p>' : ''}
    <div class="nm-tiles">${tiles.map(([k, l, sub]) => `<div><small>${l}</small><b>${fmt[k](H[k].recent)}${gap(k)}</b><small>${sub}${H[k].prior != null ? ` · was ${fmt[k](H[k].prior)}` : ''}</small></div>`).join('')}</div>
    ${took.length ? `<h3 style="margin:18px 0 0">What stands out</h3><ul class="nm-take">${took.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`;
  })();
@@ -1385,6 +1392,7 @@ function normalsView(part) {
    <ul class="nm-list">${N.recent.map(g => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:10px;align-items:center">${cico(g.champion)}<b style="color:var(--ink);flex:1">${esc(champName(g.champion))} <span class="muted" style="font-weight:500">${g.win ? 'Win' : 'Loss'}</span></b><small>${esc(g.queue)} · ${day(g.start)} · ${g.k}/${g.d}/${g.a}</small></div>${itemsRow(g.items)}</div></li>`).join('')}</ul></section>`;
  app.innerHTML = part === 'champions' ? champions : part === 'games' ? games : part === 'trends' ? trendsHTML : overview;
  app.querySelectorAll('[data-sort]').forEach(b => b.onclick = () => { nmSort = b.dataset.sort; const y = scrollY; route(); scrollTo(0, y); });
+ app.querySelectorAll('[data-q]').forEach(b => b.onclick = () => { nmQueue = b.dataset.q; const y = scrollY; route(); scrollTo(0, y); });
  const shuf = $('#nmshuf'); if (shuf) shuf.onclick = () => { nmShuffle++; const y = scrollY; route(); scrollTo(0, y); };
 }
 
