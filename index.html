@@ -1405,6 +1405,11 @@ function normalsView(part) {
    <ul class="nm-mix">${cl.map(([t, v]) => { const was = prev[t]; return `<li><span>${esc(t)}</span><span class="nm-bar"><i style="width:${Math.round(v * 100)}%"></i></span><small>${Math.round(v * 100)}%${was != null ? ` · was ${Math.round(was * 100)}%` : ' · new'}</small></li>`; }).join('')}</ul>
    <h3 style="margin:18px 0 0">Most played lately</h3>
    <div class="nm-hero" style="margin-top:8px">${T.top.map(c => `<span class="nm-chip">${cico(c.champion, 'sm')}${esc(champName(c.champion))} ×${c.n}</span>`).join('')}</div>
+   ${(() => { const P = D.party && D.party.normals; if (!P || !(P.solo.n + P.group.n)) return ''; const r = x => x.n ? Math.round(x.w / x.n * 100) + '% won' : 'none yet', tot = P.solo.n + P.group.n;
+    return `<h3 style="margin:18px 0 0">Who you play with</h3><p class="sub" style="margin-top:2px">Friends are people who keep turning up on your team (${D.party.min}+ games). No names are kept.</p>
+    <ul class="nm-list"><li><div class="nm-body" style="padding:10px 12px;display:flex;justify-content:space-between"><b style="color:var(--ink)">With friends</b><span>${P.group.n} of ${tot} games · ${r(P.group)}</span></div></li>
+    <li class="${P.solo.n < 4 ? 'thin' : ''}"><div class="nm-body" style="padding:10px 12px;display:flex;justify-content:space-between"><b style="color:var(--ink)">On your own</b><span>${P.solo.n} games${P.solo.n < 4 ? ' (small sample)' : ' · ' + r(P.solo)}</span></div></li></ul>
+    ${D.party.ranked.group.n === 0 ? '<p class="accl">Ranked is all solo queue, so nothing to split there.</p>' : ''}`; })()}
    <h3 style="margin:18px 0 0">Games each week</h3>
    <div class="nm-weeks">${T.weeks.map(w => `<div><i style="height:${Math.round(w.n / top * 48) + 2}px"></i><span>${w.n}</span><span>${day(w.start)}</span></div>`).join('')}</div></section>
   <section class="band" style="padding-top:0"><h2>How you play</h2><p class="sub" style="margin-top:2px">Last two weeks${(hq[nmQueue] || {}).n ? ` · ${hq[nmQueue].n} ${nmQueue} games` : ''}. ▲ ▼ show the change from before.</p>
