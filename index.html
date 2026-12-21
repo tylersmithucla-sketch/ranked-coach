@@ -403,6 +403,13 @@ main.wrap{padding-top:4px}
 .tabbar a{font-size:9.5px}
 [hidden]{display:none!important}
 b,strong,small,h1,h2,h3,td,th,.mv,.nm-tiles b{font-variant-numeric:tabular-nums!important}
+.verdict{border-color:var(--ink2)}.verdict .hl{display:grid;gap:10px}.verdict .hl p{margin:0;min-width:0}.verdict .hl b{display:block;font-weight:600;white-space:normal;overflow-wrap:anywhere;line-height:1.35}.verdict .hl small{display:block;color:var(--ink2);font:600 12px Inter,sans-serif;letter-spacing:.04em;text-transform:uppercase;margin-bottom:2px}
+.wk{display:grid;gap:8px}.wk .row{display:flex;gap:14px;flex-wrap:wrap}.wk .row span{display:grid;gap:1px}.wk .row b{font:700 20px/1.1 Saira,sans-serif}.wk .row small{color:var(--ink2)}
+.accl{color:var(--ink2);font-size:13px;margin:8px 0 0}
+.thin{opacity:.6}.ns{font-size:12px;color:var(--ink2);font-weight:500}
+.prog{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.prog i{display:block;height:100%;background:var(--ink2)}
+.modebar button{min-height:42px!important}
+.nm-sort button{min-height:40px!important}.nm-sort button[aria-pressed="true"]{border-color:var(--ink2)!important;background:var(--panel)!important}
 </style>
 </head>
 <body>
@@ -636,9 +643,9 @@ function standStats(view) {
 function standCard(view, S) {
  const s = view.summary;
  return `<div class="stand"><div class="sh"><h2>Where you're at</h2><span>last ${s.games} games${champ === 'ALL' ? '' : ' on ' + esc(champName(champ))}${role === 'ALL' ? '' : ' as ' + esc(roleName(role))}</span></div>
-  <ul class="meters">${S.map(x => `<li><span class="ml">${esc(x.l)}${x.goal ? '<em>Goal</em>' : ''}</span><span class="mv"><b style="color:${x.col}">${x.f(x.v)}</b> / ${x.down ? '≤ ' : ''}${x.f(x.t)}</span>
+  <ul class="meters">${S.map(x => `<li><span class="ml">${esc(x.l)}${x.goal ? '<em>Goal</em>' : ''}</span><span class="mv"><b style="color:${x.col}">${x.f(x.v)}<span aria-hidden="true"> ${x.score >= 1 ? '✓' : x.score >= .85 ? '~' : '!'}</span></b> / ${x.down ? '≤ ' : ''}${x.f(x.t)}</span>
    <span class="mbar"><i style="width:${(Math.min(x.score, 1.5) / 1.5 * 100).toFixed(1)}%;background:${x.col}"></i><s></s></span></li>`).join('')}</ul>
-  <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>Tick: ${D.targetSource && D.targetSource[role === 'ALL' ? D.mainRole : role] ? 'Emerald–Diamond average' : 'Emerald mark'}</span></div></div>`;
+  <div class="legend"><span><i style="background:var(--blue)"></i>At the mark</span><span><i style="background:var(--warn)"></i>Close</span><span><i style="background:var(--red)"></i>Below</span><span>✓ at mark · ~ close · ! below</span><span>Tick: ${D.targetSource && D.targetSource[role === 'ALL' ? D.mainRole : role] ? 'Emerald–Diamond average' : 'Emerald mark'}</span></div></div>`;
 }
 
 // Where you're headed: judged by how you played against the enemy in your role, not by wins,
@@ -649,6 +656,11 @@ const PLAY_LABEL = {gd15: ['gold at 15', v => `${signed(Math.round(v))} gold`], 
 const PLAY_SCALE = {gd15: [1000, 1], csd15: [15, .5], xpd15: [800, .5], dmg: [300, 1], deaths: [-3, 1.2], kda: [4, .8], cs: [1.2, .8]};
 const winChance = p => { const m = D.playModel || {a: 0, b: 1}; return 1 / (1 + Math.exp(-(m.a + m.b * (p - 50) / 25))); };
 const playCol = p => p >= 60 ? 'var(--blue)' : p >= 45 ? 'var(--warn)' : 'var(--red)';
+function accLine() {
+ const A = D.playAcc; if (!A) return '';
+ const rc = A.last / A.lastN, cold = rc < A.base - .05;
+ return `<p class="accl">How far to trust this: across your ${A.n} games, your play score called ${pct(A.right / A.n)} of results right (always guessing the common result gets ${pct(A.base)}). In your last ${A.lastN} it got ${A.last} right${cold ? ', so treat it with extra care right now' : ''}. It was fitted on these same games, so it's a little flattering.</p>`;
+}
 function formCard() {
  const all = D.games.filter(g => !g.remake && g.play != null), N = 10;
  if (all.length < 6) return '';
@@ -674,6 +686,7 @@ function formCard() {
   <div class="fstrip" role="list" aria-label="Your last ${rec.length} games, oldest first">${rec.slice().reverse().map(g => `<a role="listitem" href="#game-${esc(g.id.split('_')[1])}" style="background:${playCol(g.play)}" title="${g.win ? 'Win' : 'Loss'} as ${esc(g.champion)}: play ${g.play}"><b>${g.win ? 'W' : 'L'}</b>${(g.win && g.play < 40) || (!g.win && g.play >= 65) ? '<s></s>' : ''}</a>`).join('')}</div>
   <div class="fleg"><span>Older</span><span>Newest</span></div>
   <p class="fkey">You vs your lane opponent: <i style="background:var(--blue)"></i>ahead <i style="background:var(--warn)"></i>even <i style="background:var(--red)"></i>behind · <s></s> result didn't match your play</p>
+  ${accLine()}
   <p class="lh" style="margin:12px 0 4px"><b>${wins}–${rec.length - wins}</b> record · your play earned <b>${exp.toFixed(1)}</b> wins. ${luck[1]}</p>
   ${carried || tough ? `<p class="cap" style="margin:0 0 8px">${[carried ? `${carried} carried win${carried > 1 ? 's' : ''} (you were outplayed)` : '', tough ? `${tough} tough loss${tough > 1 ? 'es' : ''} (you outplayed your opponent)` : ''].filter(Boolean).join(' · ')}.</p>` : ''}
   <ul class="fparts">${line(hi, true)}${line(lo, false)}</ul></div>`;
@@ -808,10 +821,27 @@ function newChampBuilds() {
   ${tag && CLASS_TIPS[tag] ? `<div class="rec work" style="margin-top:14px">${ICON.target}<div><b>Playing a ${esc(tag.toLowerCase())}</b><p>${esc(CLASS_TIPS[tag])}</p></div></div>` : ''}</section>`;
 }
 
+function weekCard() {
+ const real = D.games.filter(g => !g.remake), now = Date.now(), W = 7 * 86400000;
+ const cur = real.filter(g => g.start >= now - W), prev = real.filter(g => g.start < now - W && g.start >= now - 2 * W);
+ if (!cur.length) return '';
+ const avg = (xs, k) => { const v = xs.map(g => g[k]).filter(x => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+ const w = cur.filter(g => g.win).length;
+ const rows = [['deaths per game', 'd', 1, true], ['gold at 15', 'goldDiff15', 0, false], ['CS per min', 'cspm', 1, false]].map(([l, k, dp, down]) => {
+  const a = avg(cur, k), b = avg(prev, k); if (a == null) return '';
+  const flat = b != null && Math.abs(a - b) < .05 * Math.max(1, Math.abs(b)), better = b == null ? null : down ? a < b : a > b;
+  const d = b == null ? '' : ` <span style="color:${flat ? 'var(--ink2)' : better ? 'var(--blue)' : 'var(--red)'}">${flat ? '▶' : a > b ? '▲' : '▼'}</span>`;
+  return `<span><b>${dp ? a.toFixed(dp) : signed(Math.round(a))}${d}</b><small>${l}${b == null ? '' : ' · was ' + (dp ? b.toFixed(dp) : signed(Math.round(b)))}</small></span>`; }).join('');
+ const goalRow = standStats(curView()).find(x => x.goal);
+ return `<div class="stand wk"><div class="sh"><h2>This week</h2><span>last 7 days</span></div>
+  <div class="row"><span><b>${w}–${cur.length - w}</b><small>${cur.length} ranked game${cur.length === 1 ? '' : 's'}</small></span>${rows}</div>
+  ${cur.length < 3 ? '<p class="accl">Only a few games, so these numbers move a lot.</p>' : ''}
+  ${goalRow ? `<p class="lh" style="margin:0"><b>Goal for next week:</b> ${esc(goalRow.l.toLowerCase())}. ${goalRow.down ? 'Keep it at or under' : 'Reach'} ${goalRow.f(goalRow.t)}; you're at ${goalRow.f(goalRow.v)}.</p>` : ''}</div>`;
+}
 function overview() {
  const games = pool(), view = curView();
  if (isThin()) { app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${setupCard(games)}${carryCard()}${formCard()}</section>`; return; }
- app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
+ app.innerHTML = `<section class="band first"><h1 class="vh">Summary</h1>${weekCard()}${standCard(view, standStats(view))}${formCard()}${laneCard(games)}</section>`;
 }
 
 // Goals tab: topic groups, trend notes folded into the note on the same measure.
@@ -853,8 +883,8 @@ function climbImpact(n, games, view) {
 function deathPatternsHTML() {
  const ps = D.deathPatterns || [];
  if (!ps.length) return '';
- return `<div class="stand dpat"><div class="sh"><h2>Why you die</h2><span>repeated causes only</span></div>
-  ${ps.map(p => `<div class="rec work">${ICON.target}<div><b>${esc(p.label)}</b><p>${p.deaths} deaths in ${p.games} of your ${p.of} games (${pct(p.share)} of all your deaths). ${esc(p.fix)}</p></div></div>`).join('')}</div>`;
+ return `<div class="stand dpat"><div class="sh"><h2>Why you die</h2><span>${D.deathScope && D.deathScope.role ? `${esc(roleName(D.deathScope.role))}, last ${D.deathScope.n} games · ` : ''}repeated causes only</span></div>
+  ${ps.map(p => `<div class="rec work">${ICON.target}<div><b>${esc(p.label)}</b><p>${p.deaths} deaths in ${p.games} of your last ${p.of} games (${pct(p.share)} of your deaths). ${esc(p.fix)}</p></div></div>`).join('')}</div>`;
 }
 function goals() {
  if (isThin()) return thinGoals();
@@ -1280,7 +1310,7 @@ function matches() {
     <optgroup label="All champions">${names.filter(n => !facedSet.has(idOf(n))).map(n => `<option value="${esc(idOf(n))}"${idOf(n) === muOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</optgroup></select></label></div>
   ${!muOpp ? `<p class="muted" style="margin-top:12px">Pick who you're facing for advice.</p>` : ''}
   ${muOpp ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(muChamp)} vs ${esc(muOpp)}</h2><span>${esc(tagOf(muOpp) || '')}</span></div>
-   ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
+   ${gs.length ? `<div class="mstat${gs.length < 4 ? ' thin' : ''}"><span><b>${A.w}–${gs.length - A.w}</b><small>record · ${gs.length} game${gs.length === 1 ? '' : 's'}${gs.length < 4 ? ' (small sample)' : ''}</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}<span><b>${(A.early / gs.length).toFixed(1)}</b><small>deaths before 14</small></span></div>
     <div class="mgames">${gs.slice(0, 3).map(g => `<a href="#game-${esc(gameNum(g.id))}" class="${g.win ? 'win' : 'loss'}"><b>${g.win ? 'W' : 'L'}</b> ${day(g.start)} · ${g.k}/${g.d}/${g.a}${g.build[0] ? ' · ' + esc(itemName(g.build[0].id)) : ''}</a>`).join('')}</div>`
     : `<p class="muted" style="margin:6px 0 0">No games against ${esc(muOpp)} on ${esc(muChamp)} yet. Here's what to expect from a ${esc((tagOf(muOpp) || 'champion').toLowerCase())}.</p>`}
    ${gs.length && gs.length < MU_MIN ? `<p class="cap" style="margin:10px 0 0">${gs.length} game${gs.length > 1 ? 's' : ''} so far. Advice from your own results starts at ${MU_MIN}.</p>` : ''}
@@ -1318,7 +1348,7 @@ function pregame() {
   <div class="pick"><label><span>You</span><select id="pgc">${champs.map(c => `<option value="${esc(c)}"${c === pgChamp ? ' selected' : ''}>${esc(champName(c))}</option>`).join('')}</select></label>
    <label><span>vs</span><select id="pgo"><option value="">Pick an opponent</option>${names.map(n => `<option value="${esc(idOf(n))}"${idOf(n) === pgOpp ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label></div>
   ${A ? `<div class="stand" style="margin-top:14px"><div class="sh"><h2>${esc(champName(pgChamp))} vs ${esc(champName(pgOpp))}</h2><span>${esc(tagOf(pgOpp) || '')}</span></div>
-   ${gs.length ? `<div class="mstat"><span><b>${A.w}–${gs.length - A.w}</b><small>record</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}</div>`
+   ${gs.length ? `<div class="mstat${gs.length < 4 ? ' thin' : ''}"><span><b>${A.w}–${gs.length - A.w}</b><small>record · ${gs.length} game${gs.length === 1 ? '' : 's'}${gs.length < 4 ? ' (small sample)' : ''}</small></span>${A.gd15 != null ? `<span><b style="color:${A.gd15 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.gd15))}</b><small>gold @15</small></span>` : ''}${A.cs10 != null ? `<span><b style="color:${A.cs10 >= 0 ? 'var(--blue)' : 'var(--red)'}">${signed(Math.round(A.cs10))}</b><small>CS @10</small></span>` : ''}</div>`
     : `<p class="muted" style="margin:6px 0 0">No games against ${esc(champName(pgOpp))} on ${esc(champName(pgChamp))} yet.</p>`}
    ${gs.length && gs.length < MU_MIN ? `<p class="cap" style="margin:10px 0 0">${gs.length} game${gs.length > 1 ? 's' : ''} so far. Advice from your own results starts at ${MU_MIN}.</p>` : ''}
    ${tip ? recHTML(tip).replace('<b>Try:', tip.gen ? `<b>${esc(tagOf(pgOpp))}s:` : '<b>Try:') : ''}
@@ -1333,6 +1363,7 @@ function pregame() {
 const cico = (name, cls = '') => { const src = (D.icons && D.icons.c && D.icons.c[name]) || (D.ddv && SRC === 'github' ? `https://ddragon.leagueoflegends.com/cdn/${D.ddv}/img/champion/${name}.png` : null);
  return src ? `<img class="cico ${cls}" src="${src}" alt="" loading="lazy">` : `<span class="cico noico ${cls}" aria-hidden="true">${esc(champName(name).slice(0, 2))}</span>`; };
 let nmSort = 'played';
+const wilson = (w, n) => n ? ((w + 1.9208) / n - 1.96 * Math.sqrt(w * (n - w) / n + 0.9604) / n) / (1 + 3.8416 / n) : 0;
 /* ---------- Normals: just for fun. Never mixed into ranked numbers, targets or advice ---------- */
 let nmShuffle = 0, nmQueue = null;
 function normalsView(part) {
@@ -1353,7 +1384,7 @@ function normalsView(part) {
    ${shown.length ? shown.map(r => `<div class="nm-rec"><div class="top">${cico(r.champion, 'big')}<div style="display:grid;gap:3px;flex:1"><span class="nm-kind">${REC_KIND[r.kind]}</span><h3>${esc(champName(r.champion))}</h3></div><span style="display:grid;gap:4px;justify-items:end">${r.lane && r.lane.length ? `<span class="nm-chip"><b>${esc(r.lane.join(' / '))}</b></span>` : ''}${r.tag && !(r.lane || []).includes(r.tag) ? `<span class="nm-chip">${esc(r.tag)}</span>` : ''}</span></div>
      <p class="why">${esc(r.why)}</p>${r.items.length ? `<div class="nm-body" style="padding:0"><div>Higher ranks often build</div>${itemsRow(r.items)}</div>` : ''}</div>`).join('') : '<p class="nm-empty">Play a few more normals and recommendations show up here.</p>'}</section>
   <section class="band" style="padding-top:0"><h2>Your experiments</h2><p class="sub" style="margin-top:2px">Champions you're still getting to know.</p>
-   ${(N.experiments || []).length ? `<ul class="nm-list">${N.experiments.map(x => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:12px;align-items:center">${cico(x.champion)}<span class="nm-name" style="flex:1;min-width:0;display:grid;gap:2px"><b style="color:var(--ink)">${esc(champName(x.champion))}${x.lane ? ` <span class="muted" style="font-weight:500">· ${esc(x.lane)}</span>` : ''}</b><small>${x.w}–${x.n - x.w} in ${x.n} game${x.n === 1 ? '' : 's'} · ${x.kda} KDA</small></span></div><div style="color:var(--ink)">${esc(x.next)}</div>${x.items.length ? `<div>Last build</div>${itemsRow(x.items)}` : ''}</div></li>`).join('')}</ul>` : '<p class="nm-empty">No new champions lately. Shuffle above for an idea.</p>'}</section>
+   ${(N.experiments || []).length ? `<ul class="nm-list">${N.experiments.map(x => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:12px;align-items:center">${cico(x.champion)}<span class="nm-name" style="flex:1;min-width:0;display:grid;gap:2px"><b style="color:var(--ink)">${esc(champName(x.champion))}${x.lane ? ` <span class="muted" style="font-weight:500">· ${esc(x.lane)}</span>` : ''}</b><small>${x.w}–${x.n - x.w} in ${x.n} game${x.n === 1 ? '' : 's'} · ${x.kda} KDA</small></span></div><div style="color:var(--ink)">${esc(x.next)}</div>${(() => { const G = 5, n = Math.min(x.n, G); return `<div><span class="ns">${x.n >= G ? 'Played enough to judge: ' + x.n + ' games' : 'Goal: play ' + G + ' games before you decide (' + x.n + ' so far)'}</span><div class="prog" role="img" aria-label="${n} of ${G} games"><i style="width:${n / G * 100}%"></i></div></div>`; })()}${x.items.length ? `<div>Last build</div>${itemsRow(x.items)}` : ''}</div></li>`).join('')}</ul>` : '<p class="nm-empty">No new champions lately. Shuffle above for an idea.</p>'}</section>
   <section class="band" style="padding-top:0"><h2>Build experiments</h2><p class="sub" style="margin-top:2px">Items that only showed up in your wins or only in your losses, last 6 weeks. Small samples: ideas to test, not verdicts.</p>
    ${(N.buildTests || []).length ? `<ul class="nm-list">${N.buildTests.map(t => `<li><div class="nm-body" style="padding:10px 12px"><div style="display:flex;gap:12px;align-items:center">${cico(t.champion)}<b style="color:var(--ink);flex:1">${esc(champName(t.champion))}</b><small>${t.w}–${t.n - t.w}</small></div>${t.winItems.length ? `<div>Only in your wins</div>${itemsRow(t.winItems)}` : ''}${t.loseItems.length ? `<div>Only in your losses</div>${itemsRow(t.loseItems)}` : ''}</div></li>`).join('')}</ul>` : '<p class="nm-empty">Play a champion a few times with different builds and you\'ll see what works here.</p>'}</section>`; const T = N.trends || {};
  const trendsHTML = !T.classes ? `<section class="band first">${head}<p class="nm-empty">Play at least 3 normals in two weeks to see your trends.</p></section>` : (() => {
@@ -1382,10 +1413,10 @@ function normalsView(part) {
    <div class="nm-tiles">${tiles.map(([k, l, sub]) => `<div><small>${l}</small><b>${fmt[k](H[k].recent)}${gap(k)}</b><small>${sub}${H[k].prior != null ? ` · was ${fmt[k](H[k].prior)}` : ''}</small></div>`).join('')}</div>
    ${took.length ? `<h3 style="margin:18px 0 0">What stands out</h3><ul class="nm-take">${took.map(t => `<li>${esc(t)}</li>`).join('')}</ul>` : ''}</section>`;
  })();
- const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last - x.last : nmSort === 'wins' ? (x, y) => (y.n >= 3) - (x.n >= 3) || y.wr - x.wr || y.n - x.n : (x, y) => y.n - x.n || y.last - x.last);
+ const sorted = N.champions.slice().sort(nmSort === 'recent' ? (x, y) => y.last - x.last : nmSort === 'wins' ? (x, y) => (y.n >= 3) - (x.n >= 3) || y.wr - x.wr || y.n - x.n : nmSort === 'reliable' ? (x, y) => (y.n >= 5) - (x.n >= 5) || wilson(y.w, y.n) - wilson(x.w, x.n) : (x, y) => y.n - x.n || y.last - x.last);
  const champions = `<section class="band first">${head}<h2 style="margin-top:14px">Your champions</h2>
-   <div class="nm-sort" role="group" aria-label="Sort champions">${[['played', 'Most played'], ['recent', 'Recently played'], ['wins', 'Best win rate']].map(([k, l]) => `<button data-sort="${k}" aria-pressed="${nmSort === k}">${l}</button>`).join('')}</div>
-   ${nmSort === 'wins' ? '<p class="nm-empty">Champions with at least 3 games first.</p>' : ''}
+   <div class="nm-sort" role="group" aria-label="Sort champions">${[['played', 'Most played'], ['recent', 'Recently played'], ['wins', 'Best win rate'], ['reliable', 'Most reliable']].map(([k, l]) => `<button data-sort="${k}" aria-pressed="${nmSort === k}">${l}</button>`).join('')}</div>
+   ${nmSort === 'wins' ? '<p class="nm-empty">Champions with at least 3 games first.</p>' : nmSort === 'reliable' ? '<p class="nm-empty">Champions with 5+ games first, ranked by the win rate you can count on: 4–0 counts for less than 12–6, because small samples can be luck.</p>' : ''}
    <ul class="nm-list">${sorted.map(c => `<li class="nm-chmp"><details><summary>${cico(c.champion)}<span class="nm-name"><b>${esc(champName(c.champion))}${c.new ? ' <span class="tag b">new</span>' : ''}</b><small>${c.n} game${c.n === 1 ? '' : 's'} · ${c.w} won · last ${day(c.last)}</small></span><span class="nm-side"><b>${Math.round(c.wr * 100)}%</b><span class="nm-bar" aria-hidden="true"><i style="width:${Math.round(c.wr * 100)}%"></i></span><small>${c.kda} KDA</small></span></summary>
     <div class="nm-body">${c.builds.map(b => `<div>${esc(b.queue)} · ${b.win ? 'won' : 'lost'} · ${day(b.start)}<br>${itemsRow(b.items)}</div>`).join('')}${crowdLine(c.champion)}</div></details></li>`).join('')}</ul></section>`;
  const games = `<section class="band first">${head}<h2 style="margin-top:14px">Recent games</h2>
@@ -1417,6 +1448,24 @@ const fixOf = m => {
  if (/and died/i.test(m.detail)) return 'You got takedowns but died staying in. Once the first kills land, step back to safety and let your team finish.';
  return FIX.fight;
 };
+let lgMode = 'gold';
+function drawWinChance(fig, g, keys) {
+ const svg = fig.querySelector('svg'), wp = g.wp.map(v => v == null ? 50 : v);
+ const draw = () => {
+  const W = fig.clientWidth, H = fig.clientHeight; if (!W) return;
+  const L = 8, R = 8, T = 16, B = 22, xm = wp.length - 1 || 1;
+  const x = m => L + (W - L - R) * m / xm, y = v => T + (H - T - B) * (1 - v / 100);
+  const line = wp.map((v, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)} ${y(v).toFixed(1)}`).join('');
+  let h = `<defs><clipPath id="wpa"><rect width="${W}" height="${y(50)}"/></clipPath><clipPath id="wpb"><rect y="${y(50)}" width="${W}" height="${H}"/></clipPath></defs>`;
+  h += `<line x1="${L}" x2="${W - R}" y1="${y(50)}" y2="${y(50)}" stroke="var(--axis)"/><text x="${L + 2}" y="${y(100) + 10}" font-size="11" fill="var(--ink2)">100% win</text><text x="${L + 2}" y="${y(0) - 4}" font-size="11" fill="var(--ink2)">0%</text><text x="${W - R - 2}" y="${y(50) - 4}" text-anchor="end" font-size="11" fill="var(--ink2)">even</text>`;
+  for (let m = 5; m < xm; m += 5) h += `<text x="${x(m)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="var(--ink2)">${m}′</text>`;
+  const area = `${line}L${x(xm)} ${y(50)}L${x(0)} ${y(50)}Z`;
+  h += `<path d="${area}" fill="var(--blue)" opacity=".18" clip-path="url(#wpa)"/><path d="${area}" fill="var(--red)" opacity=".18" clip-path="url(#wpb)"/><path d="${line}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  keys.forEach((m, i) => { const v = wp[Math.min(xm, Math.round(m.t))]; h += `<circle cx="${x(m.t)}" cy="${y(v)}" r="9" fill="${m.good ? 'var(--blue)' : 'var(--red)'}" stroke="var(--bg)" stroke-width="2"/><text x="${x(m.t)}" y="${y(v)}" dy=".35em" text-anchor="middle" font-size="11" font-weight="700" fill="var(--bg)" class="in">${i + 1}</text>`; });
+  svg.innerHTML = h;
+ };
+ observe(fig, draw);
+}
 function drawTeamGold(fig, g, keys) {
  const svg = fig.querySelector('svg'), tg = g.teamGold;
  const draw = () => {
@@ -1450,13 +1499,21 @@ function lastGame() {
  const kd = (m, i) => `<div class="km ${m.good ? 'good' : 'bad'}"><span class="kn">${i + 1}</span><div><div class="kt"><b>${esc(m.title)}</b><span>${mmss(m.t)}</span></div><p>${esc(m.detail)}</p>${swingChip(m)}</div></div>`;
  const worst = l => l.slice().sort((a, b) => (a.swing ?? 0) - (b.swing ?? 0) || b.score - a.score)[0];
  const fix = worst(bads.filter(m => m.key)) || worst(bads), rep = goods.find(m => m.key) || goods[0];
+ const useWp = lgMode === 'wp' && g.wp && D.goldModel;
+ const top = g.moments.filter(m => m.key && m.swing != null).sort((a, b) => Math.abs(b.swing) - Math.abs(a.swing))[0];
+ const headline = top ? `${top.title.replace(/ \(.*\)$/, '')} at ${mmss(top.t)} (${signed(Math.round(top.swing / 10) * 10)} team gold) swung it${g.win ? ' your way' : ' against you'}.` : verdict || `${g.win ? 'Won' : 'Lost'} with ${signed(g.goldDiff15)} gold vs your laner at 15.`;
  app.innerHTML = `<section class="band first">
   <p class="eyebrow">Your last ranked game · ${new Date(g.start).toLocaleDateString(undefined, {month: 'short', day: 'numeric'})}</p>
   <h1 class="${g.win ? 'w' : 'L'}" style="font-size:clamp(28px,4vw,40px)">${g.win ? 'Win' : 'Loss'} <span style="color:var(--ink)">as ${esc(g.champion)}${g.opponent ? ' vs ' + esc(g.opponent) : ''}</span></h1>
   <p class="sub" style="margin-top:4px">${g.k}/${g.d}/${g.a} · ${Math.round(g.minutes)} min · ${signed(g.goldDiff15)} gold vs your laner at 15</p>
+  <div class="stand verdict" style="margin-top:14px"><div class="hl">
+   <p><small>What decided it</small><b>${esc(headline)}</b></p>
+   ${fix ? `<p><small>Try next game</small><b>${esc(fixOf(fix))}</b></p>` : ''}</div></div>
   <div class="stand" style="margin-top:14px"><div class="sh"><h2>Where it was decided</h2><span>your team's gold lead</span></div>
    ${verdict ? `<p class="lh">${esc(verdict)}</p>` : ''}
-   <div class="fig" id="tgold" style="min-height:170px"><svg role="img" aria-label="Team gold lead by minute with the key moments numbered"></svg></div></div>
+   ${g.wp && D.goldModel ? `<div class="chips" role="group" aria-label="Chart" style="margin:0 0 10px">${[['gold', 'Gold lead'], ['wp', 'Win chance']].map(([k, l]) => `<button class="chip" data-lg="${k}" aria-pressed="${lgMode === k}">${l}</button>`).join('')}</div>` : ''}
+   <div class="fig" id="tgold" style="min-height:170px"><svg role="img" aria-label="${useWp ? 'Estimated chance to win by minute' : 'Team gold lead by minute'} with the key moments numbered"></svg></div>
+   ${useWp ? `<p class="accl">Estimated from team gold, using a model fitted on your own ${D.goldModel.n} ranked games. Rough, but it shows when the game swung.</p>` : ''}</div>
   <div class="stand"><div class="sh"><h2>Key decisions</h2></div>${keys.map(kd).join('')}</div>
   ${fix || rep ? `<div class="stand"><div class="sh"><h2>Next game</h2></div>
    ${rep ? `<div class="rec keep">${ICON.good}<div><b>Repeat: ${esc(rep.title.replace(/ \(.*\)$/, ''))}</b><p>${esc(REPEAT[rep.kind] || 'More of this.')}</p></div></div>` : ''}
@@ -1464,7 +1521,8 @@ function lastGame() {
   ${rest.length ? `<details class="all"><summary>${rest.length} other moments</summary><ul class="mom">${rest.map(m => `<li>${icon(m)}<span class="mt2">${mmss(m.t)}</span><span><b>${esc(m.title)}</b> <span class="muted">${esc(m.detail)}</span></span></li>`).join('')}</ul></details>` : ''}
   <p style="margin-top:16px"><a href="#game-${esc(gameNum(g.id))}">Full breakdown of this game →</a></p>
  </section>`;
- drawTeamGold($('#tgold'), g, keys);
+ (useWp ? drawWinChance : drawTeamGold)($('#tgold'), g, keys);
+ app.querySelectorAll('[data-lg]').forEach(b => b.onclick = () => { lgMode = b.dataset.lg; const y = scrollY; route(); scrollTo(0, y); });
 }
 
 function game(num) {
